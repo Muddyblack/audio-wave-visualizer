@@ -14,7 +14,7 @@ Item {
     property string inputSource: "auto"
     onInputSourceChanged: {
         const settings = lease.item as Settings;
-        if (settings) {
+        if (settings && settings.value("t", 0) > 0) {
             settings.setValue("t", 0);
             settings.sync();
         }
@@ -78,7 +78,7 @@ Item {
     }
     function heartbeat() {
         const settings = lease.item as Settings;
-        if (!settings)
+        if (!settings || (!active && !settings.value("t", 0)))
             return;
         settings.setValue("t", active ? Date.now() : 0);
         settings.sync();
@@ -93,7 +93,7 @@ Item {
     }
     Component.onDestruction: {
         const settings = lease.item as Settings;
-        if (settings) {
+        if (settings && settings.value("t", 0) > 0) {
             settings.setValue("t", 0);
             settings.sync();
         }

@@ -43,7 +43,7 @@ PlasmoidItem {
             }
         }
     }
-    readonly property bool shouldShow: !!mpris2Model.currentPlayer || plasmoid.configuration.alwaysVisible
+    readonly property bool shouldShow: !!playerSelection.player || plasmoid.configuration.alwaysVisible
     Layout.minimumWidth: shouldShow ? (inPanel ? (panelPlacement.vertical ? 30 : panelPlacement.preferredSize[0]) : Math.min(160, LayoutSizes.size(plasmoid.configuration)[0])) : 0
     Layout.minimumHeight: shouldShow ? (inPanel ? (panelPlacement.vertical ? panelPlacement.preferredSize[1] : 30) : Math.min(64, LayoutSizes.size(plasmoid.configuration)[1])) : 0
     Layout.preferredWidth: shouldShow ? (inPanel ? panelPlacement.preferredSize[0] : LayoutSizes.size(plasmoid.configuration)[0]) : 0
@@ -193,7 +193,7 @@ PlasmoidItem {
                 configuration: root.popupConfiguration
                 positionUnitsPerSecond: 1000000
                 visualizer: vis
-                player: mpris2Model.currentPlayer
+                player: playerSelection.player
                 playerCount: mpris2Model.playerRows
                 switchPlayer: mpris2Model.cyclePlayer
                 onBattery: powerSource.onBattery
@@ -217,18 +217,16 @@ PlasmoidItem {
     Mpris.Mpris2Model {
         id: mpris2Model
         // Row 0 is Plasma's automatic player choice; the others are players.
-        property int playerRows: 0
-        function refreshRows() {
-            playerRows = Math.max(0, rowCount() - 1);
-        }
+        readonly property int playerRows: Math.max(0, playerSelection.count - 1)
         function cyclePlayer() {
             if (playerRows > 0)
                 currentIndex = currentIndex % playerRows + 1;
         }
-        onRowsInserted: refreshRows()
-        onRowsRemoved: refreshRows()
-        onModelReset: refreshRows()
-        Component.onCompleted: refreshRows()
+    }
+    PlasmaPlayerSelection {
+        id: playerSelection
+        model: mpris2Model
+        selectedIndex: mpris2Model.currentIndex
     }
     // Power source for the battery saver.
     Plasma5Support.DataSource {
@@ -269,7 +267,7 @@ PlasmoidItem {
             configuration: fullFrame.cardConfiguration
             positionUnitsPerSecond: 1000000
             visualizer: vis
-            player: mpris2Model.currentPlayer
+            player: playerSelection.player
             playerCount: mpris2Model.playerRows
             onBattery: powerSource.onBattery
             switchPlayer: mpris2Model.cyclePlayer
