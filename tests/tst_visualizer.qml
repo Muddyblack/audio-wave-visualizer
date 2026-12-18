@@ -305,6 +305,32 @@ TestCase {
         exported.sync();
     }
 
+    function test_sharedReaderFollowsVisibilityAndPath() {
+        const peers = [subject];
+        for (let i = 1; i < 4; ++i)
+            peers.push(createTemporaryObject(visualizer, this));
+        for (const peer of peers) {
+            peer.resolvedRunDir = runtimeDir + "/shared";
+            peer.plasmoidVisible = true;
+        }
+        const readers = () => peers.filter(peer => findChild(peer, "framePollTimer").running);
+        compare(readers().length, 1);
+        compare(peers.filter(peer => findChild(peer, "feederHeartbeat").running).length, 1);
+        readers()[0].publishFrame("100;200;300;400;", Date.now());
+        for (const peer of peers)
+            verify(peer.hasAudio);
+        const first = readers()[0];
+        first.plasmoidVisible = false;
+        compare(readers().length, 1);
+        verify(readers()[0] !== first);
+        first.resolvedRunDir = runtimeDir + "/separate";
+        first.plasmoidVisible = true;
+        compare(readers().length, 2);
+        for (const peer of peers)
+            peer.plasmoidVisible = false;
+        compare(readers().length, 0);
+    }
+
     function test_secondInstanceJoinsWithoutRestarting() {
         plasmoid.visible = true;
         const other = createTemporaryObject(visualizer, this);

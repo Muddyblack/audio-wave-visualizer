@@ -175,6 +175,9 @@ done
             lambda: probing.poll() is not None and "bars = 4" in conf.read_text(),
             "Restart kept the old feeder and settings",
         )
+        assert restarted.wait(timeout=3) == 0, (
+            "Plasma launcher must exit while the feeder runs"
+        )
         print("PASS: restart during a backend probe applies the new settings")
     finally:
         stop(probing)

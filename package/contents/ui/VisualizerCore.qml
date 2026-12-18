@@ -1,6 +1,7 @@
 import QtQuick
 import "text"
 import QtCore
+import "../code/FrameBus.js" as FrameBus
 import "../code/WaveMath.js" as WaveMath
 
 Item {
@@ -146,7 +147,9 @@ Item {
         }
         function spawnCommand() {
             const args = [vis.configuration.numBars, vis.configuration.framerate, vis.configuration.sensitivity, vis.configuration.noiseReduction, vis.configuration.inputMethod || "auto", vis.configuration.inputSource || "auto", vis.configuration.lowCutoff ?? 50, vis.configuration.highCutoff ?? 10000].map(value => vis.shellQuote(String(value))).join(" ");
-            return "bash " + vis.shellQuote(vis.feederPath) + " " + args;
+            // A foreground Plasma job retains other widgets' command names until cava exits.
+            const detach = !vis.stopWhenInactive && typeof feederLauncher.item?.runDetached !== "function";
+            return "bash " + vis.shellQuote(vis.feederPath) + " " + args + (detach ? " </dev/null >/dev/null 2>&1 &" : "");
         }
         function spawn() {
             if (vis.stopWhenInactive) {
@@ -242,6 +245,7 @@ Item {
 
     Component.onCompleted: {
         configurationReady = true;
+        FrameBus.update(vis);
         // Resolve $XDG_RUNTIME_DIR once at startup so we can use the absolute path
         // without spawning a shell to expand variables on every frame.
         if (runtimeDirectory)
@@ -405,6 +409,41 @@ Item {
         onTriggered: vis.readStatus()
     }
 
+    property bool isFrameReader: false
+    property var framePeers: []
+    property double nextFrameAt: 0
+    property var registeredFeeder: null
+    property bool monitorsFeeder: false
+    onResolvedFramePathChanged: if (configurationReady)
+        FrameBus.update(vis)
+    onStopWhenInactiveChanged: if (configurationReady)
+        FrameBus.update(vis)
+    onPollIntervalChanged: if (configurationReady)
+        FrameBus.update(vis)
+
+    function publishFrame(frame, now) {
+        const parts = decodeFrame(frame);
+        if (!parts) {
+            updatePollingCadence(true);
+            return;
+        }
+        applyFrame(parts, now);
+        for (const peer of framePeers) {
+            if (peer === vis)
+                continue;
+            peer.lastIniFrame = vis.lastIniFrame;
+            if (peer.pollInterval > vis.pollInterval && now < peer.nextFrameAt && peer.nextFrameAt - now <= peer.pollInterval)
+                continue;
+            peer.nextFrameAt = Math.max(now, peer.nextFrameAt + peer.pollInterval);
+            if (peer.nextFrameAt === now)
+                peer.nextFrameAt += peer.pollInterval;
+            if (peer.maxRange === vis.maxRange)
+                peer.applyFrame(parts, now);
+            else
+                peer.handleData(frame, now);
+        }
+    }
+
     // ── Frame transport ───────────────────────────────────────────────────────
     // New feeders publish a separate INI frame for in-process reads. Keep the
     // original semicolon file usable by older widgets sharing this feeder.
@@ -430,8 +469,7 @@ Item {
             // A slow read from before hiding/restarting capture is obsolete.
             if (analysisGeneration !== analysis.generation)
                 return;
-            if (!vis.handleData((data["stdout"] || "").trim()))
-                vis.updatePollingCadence(true);
+            vis.publishFrame((data["stdout"] || "").trim(), Date.now());
         }
         function read() {
             if (vis.resolvedBarsPath && connectedSources.length === 0) {
@@ -461,8 +499,7 @@ Item {
                 return;
             }
         }
-        if (!handleData(frame))
-            updatePollingCadence(true);
+        publishFrame(frame, now);
     }
 
     function readBars() {
@@ -521,8 +558,13 @@ Item {
     // Empty or malformed reads keep the previous frame and return false. Bars
     // that have settled are not reassigned, so silence emits no barsChanged.
     function handleData(frame, timestampMs = Date.now()) {
+        const parts = decodeFrame(frame);
+        return parts ? applyFrame(parts, timestampMs) : false;
+    }
+
+    function decodeFrame(frame) {
         if (!frame)
-            return false;
+            return null;
         const rawParts = typeof frame === "string" ? frame.replace(/^v=/, "").split(/[;,]/) : frame;
         const parts = [];
         for (let i = 0; i < rawParts.length; i++) {
@@ -530,12 +572,14 @@ Item {
                 continue;
             const value = Number(rawParts[i]);
             if (!isFinite(value))
-                return false;
+                return null;
             const v = Math.max(0, Math.min(maxRange, value));
             parts.push(v > idleThreshold ? v : 0);
         }
-        if (!parts.length)
-            return false;
+        return parts.length ? parts : null;
+    }
+
+    function applyFrame(parts, timestampMs) {
         // Publish analysis before bars/frameTimeMs notify rendering consumers.
         // Invalid frames return above without changing either kind of state.
         const elapsed = analysis.initialized && timestampMs >= analysis.lastSampleMs ? Math.min(1000, timestampMs - analysis.lastSampleMs) : pollInterval;
@@ -571,13 +615,15 @@ Item {
         id: pollTimer
         objectName: "framePollTimer"
         interval: vis.pollInterval
-        running: vis.active && vis.plasmoidVisible && !vis.backendFailed && vis.resolvedFramePath !== ""
+        running: vis.isFrameReader
         repeat: true
         triggeredOnStart: true
         onTriggered: vis.readBars()
     }
 
     onActiveChanged: {
+        if (configurationReady)
+            FrameBus.update(vis);
         resetAnalysis();
         if (active) {
             idleCounter = 0;
@@ -595,6 +641,8 @@ Item {
     }
 
     onPlasmoidVisibleChanged: {
+        if (configurationReady)
+            FrameBus.update(vis);
         resetAnalysis();
         if (plasmoidVisible) {
             idleCounter = 0;
@@ -603,6 +651,8 @@ Item {
     }
 
     onBackendFailedChanged: {
+        if (configurationReady)
+            FrameBus.update(vis);
         resetAnalysis();
         if (!backendFailed) {
             idleCounter = 0;
@@ -617,7 +667,7 @@ Item {
     Timer {
         objectName: "feederHeartbeat"
         interval: 30000
-        running: vis.plasmoidVisible && vis.active && vis.resolvedRunDir !== ""
+        running: vis.monitorsFeeder
         repeat: true
         triggeredOnStart: true
         onTriggered: {
@@ -632,7 +682,7 @@ Item {
     // so restart sooner once the native frame stream has actually gone stale.
     Timer {
         interval: 2000
-        running: vis.plasmoidVisible && vis.active && vis.resolvedRunDir !== "" && vis.backendState === "ok"
+        running: vis.monitorsFeeder && vis.backendState === "ok"
         repeat: true
         onTriggered: {
             if (vis.lastIniFrame > 0 && Date.now() - vis.lastIniFrame >= 2500)
@@ -681,5 +731,9 @@ Item {
         onTriggered: vis.restart()
     }
 
-    Component.onDestruction: feederLauncher.killFeeder()
+    Component.onDestruction: {
+        const last = FrameBus.leave(vis);
+        if (stopWhenInactive || last)
+            feederLauncher.killFeeder();
+    }
 }

@@ -478,9 +478,10 @@ TestCase {
         player.length = data.length;
         player.artUrl = Qt.resolvedUrl("../package/icon.png").toString();
         tryCompare(findChild(subject, "classicArt"), "coverReady", true);
-        verify(waitForRendering(subject));
+        verify(grabImage(subject).width > 0);
         const ring = findChild(subject, "coverRing");
         for (const point of [[ring.width - 1, ring.height / 2, 0.25], [ring.width / 2, ring.height - 1, 0.5], [1, ring.height / 2, 0.75], [ring.width / 2, 1, 0]]) {
+            mouseMove(ring, point[0], point[1]);
             mouseClick(ring, point[0], point[1]);
             fuzzyCompare(player.position, point[2] * data.length, 0.01);
             fuzzyCompare(ring.progress, point[2], 0.001);
