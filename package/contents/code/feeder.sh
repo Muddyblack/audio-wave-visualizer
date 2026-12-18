@@ -58,6 +58,10 @@ if ! flock -n 9; then
   exit 0
 fi
 
+# Reclaim leases left by old or crashed widget instances. Live stereo scopes
+# refresh their lease every second.
+find "$RUN" -maxdepth 1 -type f -name 'stereo-*.lease' -mmin +1 -delete
+
 # Lets the widget stop this feeder, not just cava: when cava dies during a
 # backend probe the feeder moves on to the next backend with its old settings
 # and keeps the lock, so a restart with new settings would never start.

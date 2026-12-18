@@ -128,6 +128,20 @@ while True:
             self.command + extra, env=self.env, start_new_session=True
         )
 
+    def test_restart_reclaims_only_stale_stereo_leases(self):
+        stale = self.run / "stereo-old.lease"
+        fresh = self.run / "stereo-live.lease"
+        unrelated = self.run / "other.lease"
+        for path in (stale, fresh, unrelated):
+            path.touch()
+        for path in (stale, unrelated):
+            os.utime(path, (0, 0))
+
+        self.restart_with([])
+        self.wait_for(lambda: not stale.exists())
+        self.assertTrue(fresh.exists())
+        self.assertTrue(unrelated.exists())
+
     def test_frequency_cutoffs_reach_cava(self):
         self.restart_with(["auto", "80", "8000"])
         self.wait_for(lambda: "higher_cutoff_freq = 8000" in self.read("cava.conf"))
