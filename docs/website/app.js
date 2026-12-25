@@ -1272,7 +1272,6 @@ async function loadProjectRelease() {
   projectReleaseState = projectLatestVersion ? 'Checked' : 'Could not check for updates';
   syncSettings();
 }
-loadProjectRelease();
 
 /* ─── glue ─────────────────────────────────────────────────────── */
 let toastTimer;
@@ -1308,4 +1307,5 @@ checkDailyLook();
 onChange();
 renderPresets();
 renderHero();
+loadProjectRelease();
 requestAnimationFrame(frame);

@@ -218,4 +218,9 @@ vm.runInContext(`
     }
   }
 `, context);
+// The release check calls syncSettings() as soon as cached data exists, so it
+// must not run before the settings are on the page.
+const startup = source.split('\n').map(line => line.trim());
+assert(startup.lastIndexOf('loadProjectRelease();') > startup.lastIndexOf('renderHero();'), 'release check runs after the first render');
+assert.equal(startup.filter(line => line === 'loadProjectRelease();').length, 1);
 console.log('PASS: README download source parity and linked colours for every progress canvas');
