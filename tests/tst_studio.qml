@@ -56,7 +56,6 @@ TestCase {
         studio.presetLibrary.clear();
         studio.query = "";
         studio.currentTabIndex = 0;
-        studio.keepColors = false;
         studio.livePreview = false;
         studio.liveVisualizer = null;
         studio.livePlayer = null;
@@ -283,14 +282,77 @@ TestCase {
         compare(studio.draft.verticalPosition, 0.3, "Placement is never part of a look");
         compare(studio.draft.titleSize, 11, "Other keys return to the defaults");
         compare(studio.draft.useSystemAccent, true);
-        studio.keepColors = true;
         studio.draft = Object.assign({}, studio.draft, {
+            lockedParts: "colors",
             useSystemAccent: false,
             customColor: "#123456"
         });
         studio.applyLook(Schema.PRESETS.find(p => p.id === "neon").s);
-        compare(studio.draft.customColor, "#123456", "Keep my colours");
+        compare(studio.draft.customColor, "#123456", "Locked colours");
         verify(Schema.matchesPreset(defaults, Object.assign({}, defaults), Schema.PRESETS[0]), "Classic is the defaults");
+    }
+
+    function test_everyAppearanceSettingBelongsToOnePart() {
+        const owners = {};
+        for (const part of Schema.LOCK_PARTS) {
+            for (const key of Schema.lockKeys(part.id)) {
+                verify(defaults[key] !== undefined, part.id + ": unknown setting " + key);
+                compare(owners[key], undefined, key + " is locked by two parts");
+                owners[key] = part.id;
+            }
+        }
+        for (const section of Schema.SECTIONS) {
+            if (!Schema.APPEARANCE_TABS.includes(section.tab))
+                continue;
+            for (const row of section.rows)
+                verify(!row.k || owners[row.k] !== undefined, row.k + " belongs to no lock");
+        }
+    }
+
+    function test_locksKeepPartsThroughEveryOtherLook() {
+        studio.draft = Object.assign({}, defaults, {
+            artScale: 120,
+            artShape: "circle",
+            titleSize: 17,
+            progressBarStyle: 5
+        });
+        const chips = findChild(studio, "lockChips");
+        verify(chips !== null, "Locks sit above the presets");
+        chips.activated(["cover", "text"]);
+        compare(studio.draft.lockedParts, "cover,text");
+        studio.applyLook(Schema.PRESETS.find(p => p.id === "arcade").s);
+        compare(studio.draft.artScale, 120);
+        compare(studio.draft.artShape, "circle", "Arcade asks for sharp corners");
+        compare(studio.draft.titleSize, 17);
+        compare(studio.draft.progressBarStyle, 9, "Unlocked parts follow the look");
+        verify(Schema.matchesPreset(defaults, studio.draft, Schema.PRESETS.find(p => p.id === "arcade")), "The look stays marked as chosen");
+        for (let i = 0; i < 20; i++) {
+            const next = Schema.surprise(defaults, studio.draft);
+            compare(next.artShape, "circle");
+            compare(next.titleSize, 17);
+            compare(next.lockedParts, "cover,text");
+        }
+        const daily = Schema.dailyUpdate(defaults, Object.assign({}, studio.draft, {
+            autoDailyLook: true
+        }), "2026-02-03");
+        compare(daily.artShape, "circle");
+        compare(daily.artScale, 120);
+        compare(Schema.changedKeys(defaults, studio.draft).lockedParts, undefined, "Saved looks carry no locks");
+        verify(!Schema.exportPreset("x", studio.draft, defaults).includes("lockedParts"));
+    }
+
+    function test_partLockOnItsTab() {
+        studio.currentTabIndex = tabIndex("art");
+        const lock = findChild(studio, "partLockSwitch");
+        verify(lock.visible);
+        verify(!lock.checked);
+        lock.toggled(true);
+        compare(studio.draft.lockedParts, "cover");
+        verify(lock.checked);
+        lock.toggled(false);
+        compare(studio.draft.lockedParts, "");
+        studio.currentTabIndex = tabIndex("audio");
+        verify(!lock.visible, "Only parts of a look can be locked");
     }
 
     function test_customStylePickers_data() {
@@ -607,14 +669,14 @@ TestCase {
         const next = findChild(preview, "nextArea");
         verify(previous.enabled && next.enabled);
         mouseClick(next);
-        compare(preview.track, "Evening Light");
+        compare(preview.track, "Neon Hours");
         compare(player.position, 0);
         mouseClick(previous);
-        compare(preview.track, "Slow Tide");
+        compare(preview.track, "A Little Further");
         mouseClick(previous);
-        compare(preview.track, "Homeward");
+        compare(preview.track, "After the Rain");
         mouseClick(next);
-        compare(preview.track, "Slow Tide");
+        compare(preview.track, "A Little Further");
         const tile = findChild(studio, "tile_dockStyle_glass");
         verify(tile !== null);
         verify(findChild(tile, "prevArea").enabled);

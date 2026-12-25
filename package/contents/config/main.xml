@@ -544,6 +544,10 @@
         <entry name="dailyLookApplied" type="String">
             <default></default>
         </entry>
+        <!-- Parts of the look that presets, Surprise me and daily looks keep. -->
+        <entry name="lockedParts" type="String">
+            <default></default>
+        </entry>
         <entry name="favoritePresets" type="String">
             <default></default>
         </entry>

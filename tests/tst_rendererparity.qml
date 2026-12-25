@@ -174,6 +174,8 @@ TestCase {
             add("new-" + style + "-glow", style, true, false, false);
             add("new-" + style + "-palette", style, false, true, false);
         }
+        add("new-22", 22, false, false, false);
+        add("new-22-glow", 22, true, false, false);
         for (const style of [6, 7, 8])
             add("new-" + style + "-down", style, false, true, true);
         return rows;

@@ -613,6 +613,8 @@ footer a:hover{color:var(--text);text-decoration:underline}
 @media(max-width:700px){.studio > .panel{position:relative;top:auto;max-height:80dvh}}
 
 .pp-top .keep{margin-left:auto}
+.locks{margin-bottom:12px}
+.locks .rd{margin:0 0 6px}
 .sec[data-tab="presets"]>h4,.sec[data-tab="saved"]>h4{display:none}
 .sec[data-tab="presets"]>.card,.sec[data-tab="saved"]>.card{background:none;border:0;padding:0}
 
@@ -677,3 +679,34 @@ footer a:hover{color:var(--text);text-decoration:underline}
 .formatpv.squareWhole{background:var(--img) center/contain no-repeat,linear-gradient(#0008,#0008),var(--img) center/cover no-repeat}
 .formatpv.squareEdges{background:var(--img) center/contain no-repeat,linear-gradient(#0004,#0004),var(--img) center/1px 100% repeat-x}
 .formatpv.squareStretch{background-size:100% 100%}
+
+/* Scene layouts: the canvas is the picture, text and controls stay HTML. */
+@font-face{font-family:"Reenie Beanie";src:url(assets/studio/fonts/ReenieBeanie.ttf);font-display:swap}
+.w .L.sc{gap:8px}
+.sc-stage{position:relative;flex:1;min-height:30px}
+.sc-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.sc-stage [data-sleeve]{position:absolute}
+.sc-foot{display:flex;align-items:center;gap:12px;width:100%}
+.sc-foot .texts{flex:1}
+.sc-foot.center{flex-direction:column;gap:4px}
+.sc-foot.center .texts{flex:none;width:100%}
+.sc-foot .tt{font-size:calc(var(--ts)*1.3)}
+.sc-foot .ta{font-size:var(--ts)}
+.L-skyline .sc-foot .tt{font-size:calc(var(--ts)*1.6)}
+.L-bigtype .sc-foot .tt{display:none}
+.w .L.tape{display:grid;place-items:center}
+.tape .board{position:relative;width:400px;height:252px;flex:none;color:#fff6e6}
+.tape .board>canvas{position:absolute;inset:0;width:100%;height:100%}
+.tp-wave{position:absolute;left:162px;top:110px;width:76px;height:36px;display:flex}
+.tp-wave .wavebox{max-height:none}
+.tp-title,.tp-artist{position:absolute;left:44px;width:312px;font-family:"Reenie Beanie",cursive;color:#2a2350;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-title{top:18px;height:40px;line-height:44px}
+.tp-artist{top:57px;height:25px;font-size:25px;line-height:27px;opacity:.8}
+.tape.center :is(.tp-title,.tp-artist){text-align:center}
+.tape.right :is(.tp-title,.tp-artist){text-align:right}
+.tape .pb{position:absolute;left:44px;width:312px;bottom:71px}
+.tp-dock{position:absolute;left:0;right:0;top:209px;display:grid;place-items:center;scale:1.2;--control:#2b1d19}
+.w .L.flapcard{background:#15100f;border-radius:10px;padding:10px;gap:6px;box-shadow:inset 0 0 0 1px #ffffff26}
+.flapcard .flaps{flex:1;min-height:0;width:100%}
+.fl-foot{display:flex;justify-content:center;align-items:center;gap:12px;--control:#fff2dc}
+.fl-foot .pb{flex:1}

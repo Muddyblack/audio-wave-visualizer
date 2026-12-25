@@ -42,22 +42,20 @@ const pct = Schema.pct;
 const PRESETS = Schema.PRESETS.map(p => ({ ...p, s: PresetCodec.browser(p.s) }));
 
 /* ─── sample music ─────────────────────────────────────────────── */
-const svgUrl = s => `url('data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, '%27')}')`;
 const TRACKS = [
   { title: 'A Little Further', artist: 'Northbound', album: 'Open Horizons', year: 2026, len: 238, app: 'Spotify', genre: 'Indie folk', no: 3, of: 11, format: 'Ogg Vorbis · 320 kbps',
     lyrics: ['Take the long road home tonight', 'where the hills forget the light', 'just a little further now', 'I can hear the morning somehow'],
     pal: { accent: '#bfdc9f', p1: '#c9c48a', p2: '#4d6a58', p3: '#17271f' },
-    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='.6' y2='1'><stop offset='0' stop-color='#f1e6bd'/><stop offset='.5' stop-color='#8fa78c'/><stop offset='1' stop-color='#1d332c'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='66' cy='32' r='11' fill='#fbf3d5' opacity='.9'/><path d='M0 66Q28 48 58 62T100 56V100H0Z' fill='#4f6b57'/><path d='M0 80Q42 62 100 78V100H0Z' fill='#1a2f27'/><text x='8' y='14' font-size='6' fill='#fff' letter-spacing='1.5' font-family='sans-serif'>OPEN HORIZONS</text></svg>` },
+    cover: "url('assets/studio/covers/open-horizons.svg')" },
   { title: 'Neon Hours', artist: 'Velvet Static', album: 'Afterglow City', year: 2025, len: 204, app: 'Tidal', genre: 'Synthwave', no: 1, of: 9, format: 'FLAC · 44.1 kHz · 16-bit',
     lyrics: ['City lights in violet rain', 'every signal calls your name', 'we were neon, we were gold', 'running hot and never old'],
     pal: { accent: '#ff6fb0', p1: '#ff3d8b', p2: '#5b2cff', p3: '#140b30' },
-    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g' cx='.3' cy='.3' r='.9'><stop offset='0' stop-color='#ff4f9a'/><stop offset='.45' stop-color='#6a2cff'/><stop offset='1' stop-color='#120a2c'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g fill='none' stroke='#fff' stroke-opacity='.45'><circle cx='30' cy='32' r='10'/><circle cx='30' cy='32' r='22' stroke-opacity='.25'/><circle cx='30' cy='32' r='36' stroke-opacity='.12'/></g><g stroke='#ff9fd0' stroke-opacity='.5'><path d='M0 74H100M0 84H100M0 94H100'/><path d='M50 64L20 100M50 64L80 100M50 64V100' stroke-opacity='.3'/></g></svg>` },
+    cover: "url('assets/studio/covers/afterglow-city.svg')" },
   { title: 'After the Rain', artist: 'Lumen Coast', album: 'Tidewater', year: 2026, len: 262, app: 'Elisa', genre: 'Ambient pop', no: 7, of: 12, format: 'FLAC · 96 kHz · 24-bit',
     lyrics: ['Salt on the window, sun on the sea', 'the storm took the noise away from me', 'after the rain there is only the tide', 'and everything quiet we held inside'],
     pal: { accent: '#f5b26b', p1: '#f2a65a', p2: '#1f6f78', p3: '#0b2328' },
-    svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f7c57e'/><stop offset='.5' stop-color='#e0775a'/><stop offset='.51' stop-color='#1f6f78'/><stop offset='1' stop-color='#0b2c33'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><circle cx='50' cy='50' r='16' fill='#ffe0a6'/><rect y='50' width='100' height='50' fill='#1f6f78' opacity='.9'/><g stroke='#ffd9a0' stroke-opacity='.55' stroke-linecap='round'><path d='M38 58h24M32 66h36M40 74h20M30 82h14M56 82h14'/></g></svg>` },
+    cover: "url('assets/studio/covers/tidewater.svg')" },
 ];
-TRACKS.forEach(t => t.cover = svgUrl(t.svg));
 const LONG = { title: 'Everything We Said Before the Summer Ended (Extended Night Version)', artist: 'Northbound feat. Ada Lin' };
 
 const P = { playing: true, pos: 91, track: 0, shuffle: false, repeat: false, volume: .8, sysAccent: '#5ef2c1' };
@@ -205,6 +203,7 @@ function widgetHTML(s, status, opt = {}) {
   const dock = () => d.hasPlayer ? dockHTML(s, d.playing) : '';
   const faded = s.fadeVizWhenPaused && d.hasPlayer && !d.playing;
   const wave = `<div style="overflow:${s.vizVerticalOffset ? 'hidden' : 'visible'}" class="wavebox ${faded ? 'faded' : ''}"><canvas data-c="wave" style="translate:0 ${Math.max(-1, Math.min(1, s.vizVerticalOffset || 0)) * 100}%"></canvas>${status === 'backend' ? '<div class="bmsg"><span>cava is not installed</span><code>sudo pacman -S cava</code></div>' : ''}</div>`;
+  const scene = cls => `<canvas class="${cls || ''}" data-c="scene" role="img" aria-label="${esc(title)}" data-title="${esc(title)}" data-artist="${esc(artist)}" data-extra="${esc(s.showLyrics && coverOK ? lyricAt(d.t) : s.showAlbum && coverOK ? d.t.album : '')}" data-source="${s.showSource && d.hasPlayer ? esc(appName(d)) : ''}"></canvas>`;
   const pb = d.hasPlayer && (!(ringMode && showArt) || s.showTimes) ? pbHTML(ringMode && showArt ? 9 : pbStyle, s, d.playing, d.t.len) : '';
   const marq = s.marquee && title.length > 26;
   const titleInner = marq ? `<span class="mi"><span>${esc(title)}</span><span>${esc(title)}</span></span>` : esc(title);
@@ -261,6 +260,25 @@ function widgetHTML(s, status, opt = {}) {
       body = `<div class="L col" style="gap:8px"><div class="orbit ${s.orbitCoverPulse ? 'pulse' : ''}" style="width:${box}px;height:${box}px">${glow}<canvas data-c="orbit" data-r="${(hole / box).toFixed(3)}"></canvas>${centre}</div>${inside ? '' : texts}<div class="pbx">${pb}</div>${dock()}</div>`;
       break;
     }
+    case 'skyline': case 'sleeve': case 'needles': case 'bigtype': {
+      pad = bg ? '14px' : '4px';
+      const foot = `<div class="sc-foot ${s.textAlign}">${texts}${dock()}</div>`;
+      const stage = `<div class="sc-stage">${scene()}${mode === 'sleeve' ? art(100).replace('class="art', 'data-sleeve class="art') : ''}</div>`;
+      body = `<div class="L col sc">${mode === 'skyline' ? foot + stage : stage + foot}${pb}</div>`;
+      break;
+    }
+    case 'tape': {
+      pad = bg ? '12px' : '0';
+      const k = Math.min((W - (bg ? 24 : 0)) / SceneDraw.TAPE.width, (H - (bg ? 24 : 0)) / SceneDraw.TAPE.height);
+      const line = [artist, s.showAlbum && coverOK ? d.t.album : '', s.showSource && d.hasPlayer ? appName(d) : ''].filter(Boolean).join(' · ');
+      const size = Math.max(24, Math.min(44, 36 * s.titleSize / 11, 610 / Math.max(1, title.length)));
+      body = `<div class="L tape ${s.textAlign}"><div class="board" style="scale:${k.toFixed(4)}">${scene()}<div class="tp-wave">${wave}</div><div class="tp-title" style="font-size:${size.toFixed(1)}px" title="${esc(title)}">${esc(title)}</div><div class="tp-artist">${esc(line)}</div>${pb}<div class="tp-dock">${dock()}</div></div></div>`;
+      break;
+    }
+    case 'flap':
+      pad = bg ? '10px' : '0';
+      body = `<div class="L col flapcard">${scene('flaps')}${d.hasPlayer ? `<div class="fl-foot">${d.hasPlayer && pbStyle !== -1 ? pbHTML(pbStyle, { ...s, showTimes: false }, d.playing, d.t.len) : ''}${dock()}</div>` : ''}</div>`;
+      break;
     case 'strip':
       pad = bg ? '6px 8px 6px 6px' : '2px';
       body = `<div class="L">${art(H - (bg ? 12 : 4) - (ringMode ? 6 : 0))}${texts}${wave}${dock()}</div>`;
@@ -530,6 +548,140 @@ function drawOrbit(e, t) {
   ctx.shadowBlur = 0; ctx.globalAlpha = 1;
 }
 
+// The still part of a scene, painted once per size and look.
+function stillLayer(st, key, cv, paint) {
+  const full = [key, cv.w, cv.h, cv.k].join();
+  if (st.layerKey !== full) {
+    st.layerKey = full;
+    st.layer = document.createElement('canvas');
+    st.layer.width = Math.round(cv.w * cv.k); st.layer.height = Math.round(cv.h * cv.k);
+    const ctx = st.layer.getContext('2d');
+    ctx.scale(cv.k, cv.k);
+    paint(ctx);
+  }
+  return st.layer;
+}
+// Skyline, Sleeve, Tape, Needles, Big type and Flap board in one canvas each.
+function drawScene(e, t) {
+  const s = e.getS(), status = e.getStatus(), d = derive(s, status);
+  const cv = prepCanvas(e); if (!cv) return;
+  const { ctx, w, h } = cv, text = e.el.dataset, still = s.reducedMotion;
+  let st = memo.get(e.key);
+  if (!st) memo.set(e.key, st = { bars: [], energy: 0, out: d.playing ? 1 : 0, spin: 0, reels: [0, 0], needles: [{ position: 0, speed: 0 }, { position: 0, speed: 0 }], turns: [], last: t });
+  const dt = Math.min(.25, t - st.last); st.last = t;
+  const target = ((liveAudio.stream && !['idle', 'paused', 'backend'].includes(status)) || d.playing && status !== 'backend') ? 1 : 0;
+  st.energy += (target - st.energy) * .08;
+  const n = s.numBars, sm = .3 + .62 * s.noiseReduction;
+  for (let i = 0; i < n; i++) st.bars[i] = (st.bars[i] || 0) * sm + Math.min(1, spectrum(i, n, t) * st.energy * s.sensitivity / 100) * (1 - sm);
+  st.bars.length = n;
+  const stops = colorStops(s, d, t), colorAt = x => String(ColourStyle.sample(stops, x));
+  switch (s.layoutMode) {
+    case 'skyline': {
+      const plan = SceneDraw.buildings(w, h), levels = SceneDraw.bands(st.bars, 1, plan.length);
+      const wall = String(SceneDraw.mix(d.t.pal.p1, '#0c0b14', .8));
+      plan.forEach((b, i) => {
+        const light = colorAt(plan.length > 1 ? i / (plan.length - 1) : 0), top = h - b.height - SceneDraw.ROOF + SceneDraw.sink(b, levels[i]);
+        const tall = b.height + SceneDraw.ROOF, lit = SceneDraw.litFloors(b, levels[i]) * SceneDraw.FLOOR;
+        ctx.save(); ctx.translate(b.x, top);
+        SceneDraw.building(ctx, b, wall, light, false);
+        ctx.beginPath(); ctx.rect(0, tall - lit, b.width, lit); ctx.clip();
+        SceneDraw.building(ctx, b, wall, light, true);
+        ctx.restore();
+      });
+      ctx.fillStyle = wall; ctx.fillRect(0, h - 2, w, 2);
+      break;
+    }
+    case 'sleeve': {
+      const cover = $('[data-sleeve]', e.el.parentNode);
+      st.out = still ? +d.playing : st.out + (d.playing - st.out) * Math.min(1, dt * 5);
+      if (d.playing && !still) st.spin = (st.spin + dt * 200) % 360;
+      const size = Math.min(h, w / 1.46) * Math.min(1, s.artScale / 100), disc = size * .95, out = cover ? st.out : 0, shift = out * disc * .46;
+      const left = cover ? (w - size - shift) / 2 : (w - size) / 2;
+      const x = cover ? left + (size - disc) * (1 - .5 * (1 - out)) + shift : (w - disc) / 2;
+      if (cover) { cover.style.setProperty('--a', size + 'px'); cover.style.left = left + 'px'; cover.style.top = (h - size) / 2 + 'px'; }
+      ctx.save(); ctx.translate(x, (h - disc) / 2);
+      SceneDraw.record(ctx, disc);
+      ctx.translate(disc / 2, disc / 2); ctx.rotate(st.spin * Math.PI / 180); ctx.translate(-disc * .18, -disc * .18);
+      SceneDraw.label(ctx, disc * .36, colorAt(0), d.t.pal.p1);
+      ctx.restore();
+      break;
+    }
+    case 'tape': {
+      const T = SceneDraw.TAPE, radii = SceneDraw.reels(d.hasPlayer ? P.pos / d.t.len : 0), first = d.t.pal.p1, second = colorAt(0);
+      ctx.fillStyle = '#160c10'; ctx.fillRect(T.hole.x - 4, T.hole.y - 4, T.hole.width + 8, T.hole.height + 8);
+      ctx.save(); ctx.beginPath(); ctx.rect(T.hole.x - 4, T.hole.y - 4, T.hole.width + 8, T.hole.height + 8); ctx.clip();
+      radii.forEach((radius, i) => {
+        if (d.playing && !still) st.reels[i] = (st.reels[i] - dt * 4200 / radius) % 360;
+        const x = i ? T.right : T.left;
+        ctx.fillStyle = '#4a3028'; ctx.strokeStyle = '#6b4a3c'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, T.hubY, radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(x, T.hubY); ctx.rotate(st.reels[i] * Math.PI / 180); ctx.translate(-18, -18);
+        SceneDraw.hub(ctx); ctx.restore();
+      });
+      ctx.fillStyle = '#160c10cc'; ctx.strokeStyle = '#ffffff33'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(158, 106, 84, 44, 4); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.drawImage(stillLayer(st, first + second, cv, layer => SceneDraw.cassette(layer, first, second)), 0, 0, w, h);
+      break;
+    }
+    case 'needles': {
+      const M = SceneDraw.METER, width = Math.min((w - 10) / 2, h * M.width / M.height), height = width * M.height / M.width, unit = (width - 6) / M.width;
+      const levels = SceneDraw.channelLevels(target ? stereo(t) : [], st.bars, 1);
+      levels.forEach((level, i) => {
+        if (still) st.needles[i] = { position: level, speed: 0 }; else SceneDraw.swing(st.needles[i], level, dt);
+        ctx.save(); ctx.translate(w / 2 + (i ? 5 : -5 - width), (h - height) / 2);
+        ctx.fillStyle = '#1b1412'; ctx.beginPath(); ctx.roundRect(0, 0, width, height, 7); ctx.fill();
+        ctx.translate(3, 3); ctx.scale(unit, unit);
+        ctx.beginPath(); ctx.rect(0, 0, M.width, (height - 6) / unit); ctx.clip();
+        SceneDraw.meter(ctx, i ? 'R' : 'L');
+        const position = st.needles[i].position;
+        ctx.fillStyle = position > M.red ? '#ff3b20' : '#7c1a12'; ctx.beginPath(); ctx.arc(252, 146, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(M.pivotX, M.pivotY); ctx.rotate(SceneDraw.needleAngle(position) * Math.PI / 180);
+        ctx.fillStyle = '#140c0a'; ctx.fillRect(-1.3, -M.needle, 2.6, M.needle); ctx.restore();
+        ctx.fillStyle = '#241a17'; ctx.beginPath(); ctx.arc(M.pivotX, 186, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      break;
+    }
+    case 'bigtype': {
+      const lines = SceneDraw.bigLines(text.title.toUpperCase(), w / h).map(line => SceneDraw.letters(line));
+      const font = size => `900 ${size}px ${getComputedStyle(e.el).fontFamily}`, count = lines.reduce((sum, line) => sum + line.length, 0);
+      ctx.font = font(100); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      const wide = line => line.reduce((sum, letter) => sum + ctx.measureText(letter).width, 0);
+      const size = Math.floor(Math.min(w * 99 / Math.max(1, ...lines.map(wide)), h / Math.max(1, lines.length) / .84));
+      const levels = SceneDraw.bands(st.bars, 1, Math.max(1, count)), top = (h - lines.length * size * .84) / 2;
+      ctx.font = font(size);
+      let place = 0;
+      lines.forEach((line, row) => {
+        const width = wide(line);
+        let x = s.textAlign === 'left' ? 0 : s.textAlign === 'right' ? w - width : (w - width) / 2;
+        for (const letter of line) {
+          ctx.save(); ctx.translate(x, top + size * .84 * (row + 1) - size * .05); ctx.scale(1, SceneDraw.stretch(levels[place]));
+          ctx.fillStyle = colorAt(count > 1 ? place / (count - 1) : 0); ctx.fillText(letter, 0, 0); ctx.restore();
+          x += ctx.measureText(letter).width; place++;
+        }
+      });
+      break;
+    }
+    case 'flap': {
+      const columns = SceneDraw.COLUMNS, rows = SceneDraw.flapText(text.title, text.artist, text.extra, columns), flat = rows.flat(), key = flat.join('');
+      if (st.text !== key) {
+        st.turns = still || !st.flat ? [] : SceneDraw.flapTurns(st.flat, flat);
+        st.text = key; st.flat = flat; st.turned = t;
+      }
+      const left = Math.floor((t - st.turned) / .055), grid = SceneDraw.flapGrid(w, h, columns, 5);
+      const total = s.timeFormat === 'remaining' ? '-' + fmtTime(d.t.len - P.pos) : fmtTime(d.t.len);
+      const shown = rows.map((row, r) => row.map((char, c) => {
+        const turn = (st.turns[r * columns + c] || 0) - left;
+        return turn > 0 ? SceneDraw.FLAPS[(c * 7 + r * 11 + turn * 5) % SceneDraw.FLAPS.length] : char;
+      }));
+      SceneDraw.flaps(ctx, grid, shown.concat([SceneDraw.flapTimes(d.hasPlayer && s.showTimes ? `${fmtTime(P.pos)} – ${total}` : '', text.source, columns)]), ['#fff2dc', '#fff2dc', colorAt(0), colorAt(0)]);
+      ctx.translate(0, 4 * (grid.height + grid.gapY));
+      SceneDraw.flapLevels(ctx, grid, SceneDraw.bands(st.bars, 1, columns), colorAt);
+    }
+  }
+}
+
 function drawSeek(e, t) {
   const s = e.getS(), d = derive(s, e.getStatus()), style = e.pbs ?? s.progressBarStyle;
   if (![4, 5, 7].includes(style)) return;
@@ -561,6 +713,7 @@ function frame(now) {
     e.last = now;
     if (e.kind === 'wave') drawWave(e, t);
     else if (e.kind === 'orbit') drawOrbit(e, t);
+    else if (e.kind === 'scene') drawScene(e, t);
     else if (e.el.offsetParent) drawSeek(e, t);
   }
   const tr = TRACKS[P.track], prog = String(P.pos / tr.len), txt = fmtTime(P.pos), rem = '-' + fmtTime(tr.len - P.pos), ly = lyricAt(tr);
@@ -805,14 +958,28 @@ $('#presets').addEventListener('click', e => {
 });
 
 /* ─── presets in settings studio ───────────────────────────────── */
-let keepColors = false, pickFilter = 'all', playerRev = 0, presetDirty = false;
+let pickFilter = 'all', playerRev = 0, presetDirty = false;
+
+// Locked parts stay through presets, Surprise me and daily looks.
+const LOCKS_HTML = `<div class="locks"><p class="rd">Lock what you like. Presets, Surprise me and daily looks leave it alone.</p><div class="chips" role="group" aria-label="Locked parts">${Schema.LOCK_PARTS.map(p => `<button type="button" data-lock="${p.id}">${p.label.replace('&', '&amp;')}</button>`).join('')}</div></div>`;
+function bindLocks(el) {
+  $('.locks', el).onclick = e => {
+    const button = e.target.closest('[data-lock]'); if (!button) return;
+    Object.assign(S, Schema.toggleLock(S, button.dataset.lock));
+    save(); syncSettings();
+  };
+}
+function syncLocks(el) {
+  const locked = Schema.lockedParts(S);
+  $$('[data-lock]', el).forEach(b => b.setAttribute('aria-pressed', locked.includes(b.dataset.lock)));
+}
 
 function applyPreset(p) {
-  S = PresetCodec.browser(Schema.applyPreset(LOOK_DEFAULTS, nativeState(S), nativeState(presetState(p)), keepColors));
+  S = PresetCodec.browser(Schema.applyPreset(LOOK_DEFAULTS, nativeState(S), nativeState(presetState(p))));
   activePreset = p.id; presetDirty = false;
   popupOpen = true;
   onChange(); renderPresets();
-  toast(`Applied “${p.name}”${keepColors ? ' · kept your colours' : ''}`);
+  toast(`Applied “${p.name}”${Schema.lockedParts(S).length ? ' · kept your locked parts' : ''}`);
 }
 
 function presetTile(p, ps, extra) {
@@ -909,7 +1076,7 @@ function renderProjectInfo(el) {
 }
 
 function renderPresetPicker(el) {
-  el.innerHTML = `<div class="pp-top"><select class="sel" data-preset-category aria-label="Preset category">${FILTERS.map(([k, l]) => `<option value="${k}">${k === 'all' ? 'All categories' : l}</option>`).join('')}</select><label class="keep"><input type="checkbox" class="switch" data-keep>Keep my colours</label></div>
+  el.innerHTML = `<div class="pp-top"><select class="sel" data-preset-category aria-label="Preset category">${FILTERS.map(([k, l]) => `<option value="${k}">${k === 'all' ? 'All categories' : l}</option>`).join('')}</select></div>${LOCKS_HTML}
     <p class="rd" data-daily-note hidden></p><div class="pp-grid"></div>
     <button class="ghost" data-save-daily hidden>Save today’s look</button>
     <label class="keep daily-auto" data-auto-row hidden><input type="checkbox" class="switch" data-auto-daily>Apply today’s look automatically</label>
@@ -921,7 +1088,7 @@ function renderPresetPicker(el) {
     : PRESETS.filter(p => pickFilter === 'all' || p.cat.includes(pickFilter));
   const find = id => list().find(p => p.id === id);
   $('[data-preset-category]', el).onchange = e => { pickFilter = e.target.value; syncSettings(); };
-  $('[data-keep]', el).onchange = e => { keepColors = e.target.checked; };
+  bindLocks(el);
   $('[data-save-daily]', el).onclick = () => { saveDaily(); syncSettings(); toast('Saved to My presets'); };
   $('[data-auto-daily]', el).onchange = e => { S.autoDailyLook = e.target.checked; save(); checkDailyLook(); syncSettings(); };
   grid.addEventListener('click', e => {
@@ -939,7 +1106,7 @@ function renderPresetPicker(el) {
     }
     $('[data-preset-category]', el).hidden = ['daily', 'favorites'].includes(pickFilter);
     $('[data-preset-category]', el).value = pickFilter;
-    $('[data-keep]', el).checked = keepColors;
+    syncLocks(el);
     $('[data-daily-note]', el).hidden = pickFilter !== 'daily';
     $('[data-daily-note]', el).textContent = dailyPreset().note + '. One look all day. Save it to keep it.';
     $('[data-save-daily]', el).hidden = pickFilter !== 'daily';
@@ -956,12 +1123,12 @@ const saveUser = list => { try { localStorage.setItem('pav-user-presets', JSON.s
 const diffOf = st => PresetCodec.browser(PresetCodec.decode(PresetCodec.encode('Saved look', st, LOOK_DEFAULTS, true), LOOK_DEFAULTS, false).settings);
 
 function renderUserPresets(el) {
-  el.innerHTML = `<div class="pp-top"><label class="keep"><input type="checkbox" class="switch" data-keep>Keep my colours</label></div><div class="pp-grid"></div>
+  el.innerHTML = `${LOCKS_HTML}<div class="pp-grid"></div>
     <div class="saverow"><input placeholder="Name this look…" maxlength="32" aria-label="Preset name"><button class="primary" data-save>Save current</button></div>
     <div class="saverow"><button class="ghost" data-export>Copy current as JSON</button><button class="ghost" data-import>Import JSON…</button></div>
     <p class="rd share-help">To share a saved look, select it, then Copy current as JSON. Others can use Import JSON. Custom QML files are not included. To suggest a built-in preset for everyone, contribute the JSON and a screenshot in a pull request. <a href="${Schema.SHARE_URL}" target="_blank" rel="noopener">How to contribute ↗</a></p>`;
   const grid = $('.pp-grid', el), name = $('.saverow input', el);
-  $('[data-keep]', el).onchange = e => { keepColors = e.target.checked; };
+  bindLocks(el);
   let builtFor = '';
   const list = () => loadUser().map(u => ({ ...u, bd: 'breeze', cat: ['mine'] }));
   const find = id => list().find(u => u.id === id);
@@ -994,7 +1161,7 @@ function renderUserPresets(el) {
   });
   activateOnKey(grid, find);
   return () => {
-    $('[data-keep]', el).checked = keepColors;
+    syncLocks(el);
     const L = list(), want = JSON.stringify(L) + ':' + playerRev + ':' + JSON.stringify(favoriteIds());
     if (builtFor !== want) { builtFor = want; fillGrid(grid, L, 'mine-', u => `${favoriteButton(u)}<button class="del" data-del="${u.id}" aria-label="Delete ${esc(u.name)}">×</button>`); }
     $$('[data-pid]', grid).forEach(t => t.setAttribute('aria-pressed', t.dataset.pid === activePreset && !presetDirty));
@@ -1223,7 +1390,7 @@ $('#copyCfg').onclick = async () => {
   const txt = '[General]\n' + configEntries().map(([k, v]) => `${k}=${fmtVal(v)}`).join('\n');
   try { await navigator.clipboard.writeText(txt); toast('Config copied'); } catch (e) { toast('Clipboard blocked — see the list above'); }
 };
-$('#resetAll').onclick = () => { S = structuredClone(DEFAULTS); activePreset = 'classic'; onChange(); renderPresets(); toast('Back to the shipped defaults'); };
+$('#resetAll').onclick = () => { S = { ...structuredClone(DEFAULTS), lockedParts: S.lockedParts }; activePreset = 'classic'; onChange(); renderPresets(); toast('Back to the shipped defaults'); };
 $('#shuffle').onclick = () => {
   S = PresetCodec.browser(Schema.surprise(LOOK_DEFAULTS, nativeState(S), ["lyrics"]));
   activePreset = null; popupOpen = true; onChange(); renderPresets();
@@ -1307,5 +1474,6 @@ checkDailyLook();
 onChange();
 renderPresets();
 renderHero();
+// Reports into the Info tab, so it needs the settings rendered above.
 loadProjectRelease();
 requestAnimationFrame(frame);

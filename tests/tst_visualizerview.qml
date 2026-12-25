@@ -595,7 +595,7 @@ TestCase {
     }
 
     function test_layouts_data() {
-        return [].concat(...["classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit"].map(mode => [
+        return [].concat(...["classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit", "skyline", "sleeve", "tape", "needles", "bigtype", "flap"].map(mode => [
                 {
                     tag: mode + "-card",
                     mode: mode,
@@ -623,11 +623,21 @@ TestCase {
         const bar = findChild(subject, "progressBar");
         if (data.mode === "strip")
             compare(bar, null);
-        else
-            verify(bar !== null && bar.visible && bar.width > 60 && bar.x + bar.width <= subject.width + 1 && bar.y + bar.height <= subject.height + 1, "progress bar laid out");
+        else {
+            const end = bar?.mapToItem(subject, bar.width, bar.height);
+            verify(bar !== null && bar.visible && bar.width > 60 && end.x <= subject.width + 1 && end.y <= subject.height + 1, "progress bar laid out");
+        }
         const play = findChild(subject, "playArea");
         verify(play !== null && play.visible && play.width > 0, "dock laid out");
-        const wave = findChild(subject, data.mode === "poster" ? "posterTexture" : data.mode === "orbit" ? "orbitCanvas" : "canvasLoader");
+        const wave = findChild(subject, ({
+                poster: "posterTexture",
+                orbit: "orbitCanvas",
+                skyline: "skylineCity",
+                sleeve: "sleeveRecord",
+                needles: "needlesStage",
+                bigtype: "bigTitle",
+                flap: "flapBoard"
+            })[data.mode] ?? "canvasLoader");
         verify(wave !== null && wave.width > 60 && wave.height >= 20, "wave laid out");
     }
     function test_orbitSparksAreBoundedAndStop() {

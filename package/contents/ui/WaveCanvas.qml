@@ -48,6 +48,8 @@ CrispCanvas {
     readonly property color _mainColor: _colored ? colorStops[0] : waveColor
     readonly property color _glowTint: WaveMath.glowTint(glowColors, visualFrameTime / 1000, reducedMotion)
     readonly property color _glowColor: _glowTint.a > 0 ? _glowTint : _mainColor
+    // Styles 15–21 move with the bands and the clock; 22 is a plain bar style.
+    readonly property bool _nextGen: visualizerType >= 15 && visualizerType <= 21
     readonly property int _sampleCount: WaveMath.count(numBars, width, visualizerType)
 
     antialiasing: true
@@ -120,23 +122,23 @@ CrispCanvas {
     onRibbonFullnessChanged: repaint()
     onReducedMotionChanged: repaint()
     onBassChanged: {
-        if (hasAudio && !backendFailed && (visualizerType === 11 || visualizerType === 13 || visualizerType >= 15))
+        if (hasAudio && !backendFailed && (visualizerType === 11 || visualizerType === 13 || _nextGen))
             repaint();
     }
     onMidChanged: {
-        if (hasAudio && !backendFailed && visualizerType >= 15 && !reducedMotion)
+        if (hasAudio && !backendFailed && _nextGen && !reducedMotion)
             repaint();
     }
     onHighChanged: {
-        if (hasAudio && !backendFailed && visualizerType >= 15)
+        if (hasAudio && !backendFailed && _nextGen)
             repaint();
     }
     onEnergyChanged: {
-        if (hasAudio && !backendFailed && (visualizerType === 11 || visualizerType === 13 || visualizerType >= 15))
+        if (hasAudio && !backendFailed && (visualizerType === 11 || visualizerType === 13 || _nextGen))
             repaint();
     }
     onVisualFrameTimeChanged: {
-        if (hasAudio && !backendFailed && !reducedMotion && (visualizerType === 9 || visualizerType === 10 || visualizerType === 11 || visualizerType === 13 || visualizerType >= 15))
+        if (hasAudio && !backendFailed && !reducedMotion && (visualizerType === 9 || visualizerType === 10 || visualizerType === 11 || visualizerType === 13 || _nextGen))
             repaint();
     }
     onPeaksChanged: {
@@ -148,7 +150,7 @@ CrispCanvas {
             repaint();
     }
     onRipplesChanged: {
-        if (hasAudio && !backendFailed && visualizerType >= 15)
+        if (hasAudio && !backendFailed && _nextGen)
             repaint();
     }
 

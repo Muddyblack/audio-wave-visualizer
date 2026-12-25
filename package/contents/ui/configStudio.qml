@@ -388,6 +388,8 @@ Kirigami.Page {
     property bool cfg_autoDailyLookDefault
     property string cfg_dailyLookApplied
     property string cfg_dailyLookAppliedDefault
+    property string cfg_lockedParts
+    property string cfg_lockedPartsDefault
     property string cfg_favoritePresets
     property string cfg_favoritePresetsDefault
     property string cfg_userPresets
@@ -556,6 +558,7 @@ Kirigami.Page {
     }
     onCfg_languageChanged: savePreference("language", cfg_language)
     onCfg_liveApplyChanged: savePreference("liveApply", cfg_liveApply)
+    onCfg_lockedPartsChanged: savePreference("lockedParts", cfg_lockedParts)
     onCfg_followSystemFontChanged: SystemText.follow = cfg_followSystemFont
 
     PlasmaCommandSource {

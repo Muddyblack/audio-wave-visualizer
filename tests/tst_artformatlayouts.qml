@@ -108,7 +108,7 @@ TestCase {
         return rows;
     }
     function test_wideCoverInEveryPreset(data) {
-        const look = Object.assign(Schema.applyPreset(defaults, defaults, data.s, false), {
+        const look = Object.assign(Schema.applyPreset(defaults, defaults, data.s), {
             artFormat: "wide"
         });
         const configuration = data.target === "popup" ? Presentations.resolve(look, "popup") : look;
@@ -122,7 +122,7 @@ TestCase {
     // Inside an orbit the wide box keeps the square cover's diagonal.
     function test_wideCoverStaysInsideTheRing() {
         const p = Schema.PRESETS.find(p => p.id === "sunburst");
-        const view = make(Object.assign(Schema.applyPreset(defaults, defaults, p.s, false), {
+        const view = make(Object.assign(Schema.applyPreset(defaults, defaults, p.s), {
             artFormat: "wide"
         }));
         const orbit = find(view, "orbitCanvas");
@@ -135,12 +135,12 @@ TestCase {
             artFormat: "squareEdges"
         });
         for (const p of Schema.PRESETS)
-            compare(Schema.applyPreset(defaults, current, p.s, false).artFormat, "squareEdges", p.id);
+            compare(Schema.applyPreset(defaults, current, p.s).artFormat, "squareEdges", p.id);
         compare(Schema.restoreDefaults(defaults, current).artFormat, defaults.artFormat, "Defaults still resets it");
     }
     function test_titleInsideTheRing() {
         const p = Schema.PRESETS.find(p => p.id === "spectrum");
-        const view = make(Schema.applyPreset(defaults, defaults, p.s, false));
+        const view = make(Schema.applyPreset(defaults, defaults, p.s));
         const orbit = find(view, "orbitCanvas");
         verify(find(view, "orbitGlowRing").visible, "Glow ring shown");
         const centre = orbit.mapToItem(view, orbit.width / 2, orbit.height / 2);

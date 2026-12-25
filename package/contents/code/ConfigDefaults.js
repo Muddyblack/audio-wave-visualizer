@@ -188,6 +188,7 @@ var values = {
   "liveApply": true,
   "autoDailyLook": false,
   "dailyLookApplied": "",
+  "lockedParts": "",
   "favoritePresets": "",
   "userPresets": "",
   "dockMode": "none",

@@ -34,6 +34,8 @@ Item {
     property int sourceSize: 7
     // Strip's height holds two lines: the title and either the source or the artist.
     property bool twoLines: false
+    // Big type sets the title itself and keeps the lines below it.
+    property bool titleShown: true
     // Orbit always centres its texts.
     property int alignmentOverride: -1
     readonly property var cfg: view.configuration
@@ -109,6 +111,8 @@ Item {
                 id: sourceRow
                 objectName: "sourceRow"
                 visible: ((root.cfg.showSource ?? false) || (root.cfg.showPlayerSwitch ?? false)) && root.view.hasPlayer
+                // Only as wide as its content, so it follows the alignment.
+                Layout.fillWidth: false
                 Layout.alignment: root.layoutAlignment
                 Layout.bottomMargin: 3
                 Layout.maximumWidth: root.width
@@ -184,6 +188,7 @@ Item {
                 objectName: "titleViewport"
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                visible: root.titleShown
                 implicitHeight: title.implicitHeight
                 layer.enabled: root.marquee && !GpuDebug.noLayers && GraphicsInfo.api !== GraphicsInfo.Software
                 // Texture at on-screen resolution (card fit scale x device ratio) and sampled 1:1,

@@ -12,12 +12,22 @@ const SIZES = {
     poster: [360, 112],
     orbit: [250, 332],
     lyrics: [380, 320],
+    skyline: [440, 232],
+    sleeve: [300, 280],
+    tape: [340, 214],
+    needles: [380, 206],
+    bigtype: [440, 210],
+    flap: [420, 200],
     pillicon: [30, 30],
     compact: [200, 84]
 };
 
 // Layouts the widget can draw; other stored values fall back to Classic.
-const MODES = ["visualizer", "classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit", "lyrics", "pill", "pillicon"];
+const MODES = ["visualizer", "classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit", "lyrics", "skyline", "sleeve", "tape", "needles", "bigtype", "flap", "pill", "pillicon"];
+
+// Scenes draw their own picture instead of the chosen visualizer. Tape still
+// shows it, in the cassette window.
+const SCENES = ["skyline", "sleeve", "tape", "needles", "bigtype", "flap"];
 
 function mode(configuration) {
     const value = configuration.layoutMode || "classic";

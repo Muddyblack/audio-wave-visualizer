@@ -223,4 +223,22 @@ vm.runInContext(`
 const startup = source.split('\n').map(line => line.trim());
 assert(startup.lastIndexOf('loadProjectRelease();') > startup.lastIndexOf('renderHero();'), 'release check runs after the first render');
 assert.equal(startup.filter(line => line === 'loadProjectRelease();').length, 1);
+
+// Every scene paints from the shared SceneDraw module, playing, paused and idle.
+vm.runInContext(`
+  const scenic = new Proxy(canvas, {get: (target, key) => key === 'measureText' ? text => ({width: text.length * 60}) : target[key]});
+  globalThis.document = {...globalThis.document, createElement: () => ({getContext: () => scenic})};
+  globalThis.getComputedStyle ??= () => ({fontFamily: 'sans-serif'});
+  for (const mode of Layouts.SCENES) {
+    const state = {...DEFAULTS, layoutMode:mode, showAlbum:true, showSource:true, alwaysVisible:true};
+    for (const status of ['demo', 'paused', 'idle', 'nometa', 'long']) {
+      const markup = widgetHTML(state, status);
+      assert(markup.includes('data-c="scene"'), mode);
+      assert(status === 'idle' || markup.includes('class="dock'), mode + ' keeps its controls');
+      const el = {clientWidth:400, clientHeight:252, width:0, height:0, dataset:{title:'A Little Further', artist:'Northbound', extra:'', source:'Player'}, parentNode:{querySelector:()=>null}, getContext:()=>scenic};
+      for (const at of [2, 2.05, 2.4]) drawScene({el, key:'scene-'+mode+status, getS:()=>state, getStatus:()=>status}, at);
+    }
+  }
+`, context);
+console.log('PASS: scene layouts draw in every playback state');
 console.log('PASS: README download source parity and linked colours for every progress canvas');

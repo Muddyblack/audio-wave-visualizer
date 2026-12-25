@@ -704,6 +704,12 @@ Item {
                     strip: stripLayout,
                     orbit: orbitLayout,
                     lyrics: lyricsLayout,
+                    skyline: skylineLayout,
+                    sleeve: sleeveLayout,
+                    tape: tapeLayout,
+                    needles: needlesLayout,
+                    bigtype: bigTypeLayout,
+                    flap: flapBoardLayout,
                     pill: pillLayout,
                     pillicon: pillIconLayout
                 })[root.layoutMode] ?? classicLayout
@@ -847,6 +853,42 @@ Item {
     Component {
         id: stripLayout
         Layouts.Strip {
+            view: root
+        }
+    }
+    Component {
+        id: skylineLayout
+        Layouts.Skyline {
+            view: root
+        }
+    }
+    Component {
+        id: sleeveLayout
+        Layouts.Sleeve {
+            view: root
+        }
+    }
+    Component {
+        id: tapeLayout
+        Layouts.Tape {
+            view: root
+        }
+    }
+    Component {
+        id: needlesLayout
+        Layouts.Needles {
+            view: root
+        }
+    }
+    Component {
+        id: bigTypeLayout
+        Layouts.BigType {
+            view: root
+        }
+    }
+    Component {
+        id: flapBoardLayout
+        Layouts.FlapBoard {
             view: root
         }
     }

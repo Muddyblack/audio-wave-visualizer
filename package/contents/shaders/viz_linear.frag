@@ -1,4 +1,4 @@
-// Shared prelude: viz_common.glsl. HTML drawWave styles 6–10 and 12.
+// Shared prelude: viz_common.glsl. HTML drawWave styles 6–10, 12 and 22.
 
 vec4 peakBars(vec2 p, float W, float H, int n, out float glow)
 {
@@ -22,6 +22,28 @@ vec4 peakBars(vec2 p, float W, float H, int n, out float glow)
         cap = min(cap, sdRoundBox(p, vec2(x, y), vec2(x + bw, y + 2.0), 1.0));
     }
     return over(paint(0.9, cover(cap)), paint(alpha, cover(body)));
+}
+
+// Style 22: one capsule per bar, so both ends are round. Style 2 keeps its
+// notched lower ends and the dots it draws for quiet bars.
+vec4 roundMirrorBars(vec2 p, float W, float H, int n, out float glow)
+{
+    float slot = W / float(n);
+    float bw = max(1.5, slot * 0.68);
+    int j = int(floor(p.x / slot));
+    float body = 1e5;
+    glow = 0.0;
+    for (int k = -3; k <= 3; k++) {
+        int i = j + k;
+        if (i < 0 || i >= n) continue;
+        float reach = max(1.0, level(i) * H * 0.46);
+        float x = float(i) * slot + (slot - bw) * 0.5;
+        vec2 lo = vec2(x, H * 0.5 - reach);
+        vec2 hi = vec2(x + bw, H * 0.5 + reach);
+        body = min(body, sdRoundBox(p, lo, hi, min(bw * 0.5, reach)));
+        glow += htmlBoxGlow(p, lo, hi);
+    }
+    return paint(1.0, cover(body));
 }
 
 vec4 ledMeter(vec2 p, float W, float H, int n)
@@ -231,6 +253,7 @@ void main()
         else if (type == 9) color = oscilloscope(p, W, H, n, glow);
         else if (type == 10) color = ribbonLayers(p, W, H, n);
         else if (type == 12) color = pixelMatrix(p, W, H, n);
+        else if (type == 22) color = roundMirrorBars(p, W, H, n, glow);
     }
     fragColor = over(color, htmlShadow(glow)) * (qt_Opacity * edgeMask());
 }

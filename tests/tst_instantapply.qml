@@ -72,7 +72,7 @@ TestCase {
             language: "de",
             liveApply: false
         });
-        for (const next of [Schema.surprise(defaults, current), Schema.applyPreset(defaults, current, {}, false), Schema.restoreDefaults(defaults, current)]) {
+        for (const next of [Schema.surprise(defaults, current), Schema.applyPreset(defaults, current, {}), Schema.restoreDefaults(defaults, current)]) {
             compare(next.language, "de");
             compare(next.liveApply, false);
         }

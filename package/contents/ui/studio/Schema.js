@@ -2,6 +2,7 @@
 .import "StudioCatalog.js" as Catalog
 .import "PresetCodec.js" as PresetCodec
 .import "I18n.js" as I18n
+.import "../../code/Layouts.js" as Layouts
 
 var noop = I18n.noop;
 
@@ -54,7 +55,7 @@ function favoriteIds(text) {
     } catch (error) { return []; }
 }
 
-var VIZ = [noop("Smooth Wave"), noop("Rounded Bars"), noop("Mirror Bars"), noop("Tech Line"), noop("Floating Dots"), noop("Floating Dots Bold"), noop("Peak Bars"), noop("LED Meter"), noop("Mountain"), noop("Oscilloscope"), noop("Ribbon"), noop("Radial Burst"), noop("Pixel Matrix"), noop("Pulse Orb"), noop("Sparkles"), noop("Silk Ribbon"), noop("Neon Terrain"), noop("Audio Tunnel"), noop("Liquid Plasma"), noop("CRT Oscilloscope"), noop("Stereo Lissajous"), noop("Gravity Sparks")];
+var VIZ = [noop("Smooth Wave"), noop("Rounded Bars"), noop("Mirror Bars"), noop("Tech Line"), noop("Floating Dots"), noop("Floating Dots Bold"), noop("Peak Bars"), noop("LED Meter"), noop("Mountain"), noop("Oscilloscope"), noop("Ribbon"), noop("Radial Burst"), noop("Pixel Matrix"), noop("Pulse Orb"), noop("Sparkles"), noop("Silk Ribbon"), noop("Neon Terrain"), noop("Audio Tunnel"), noop("Liquid Plasma"), noop("CRT Oscilloscope"), noop("Stereo Lissajous"), noop("Gravity Sparks"), noop("Round Mirror Bars")];
 var PBS = [noop("Glassy Sleek"), noop("Ultra Minimal"), noop("Glowing Pulse"), noop("Bold Pill"), noop("Waveform"), noop("Squiggle"), noop("Segmented"), noop("Dotted"), noop("Capsule"), noop("Time only"), noop("Cover ring")];
 var ORBITS = [noop("Bars"), noop("Wave"), noop("Dots"), noop("Ribbon"), noop("Sparks")];
 var PALETTES = {
@@ -68,11 +69,11 @@ var SOLIDSWATCHES = ["#d8dece", "#f4f1ea", "#e6d9c6", "#cfd9e4", "#e8d3dc", "#2a
 var BACKDROPS = Catalog.StudioCatalog.wallpapers.map(function (wallpaper) { return [wallpaper.id, wallpaper.label]; });
 var STATES = [["normal", noop("Playing")], ["paused", noop("Paused")], ["long", noop("Long title")], ["nometa", noop("No metadata")], ["idle", noop("Nothing playing")], ["backend", noop("cava missing")]];
 
-// Colour keys "Keep my colours" preserves; placement is never part of a look.
+// Colour keys the Colours lock preserves; placement is never part of a look.
 var COLOR_KEYS = ["controlsColorSource", "progressColorSource", "customProgressColor", "useSystemAccent", "customColor", "accentFromArt", "useSystemText", "customTextColor", "useSystemControls", "customControlColor", "useSystemDockBg", "customDockBgColor", "vizColorMode", "vizPalette", "vizCustomColors", "glowColorMode", "glowCustomColors", "hueReactive", "bgColor", "glassTintColor", "solidColor", "lyricsHighlightColor", "lyricsTextStyleColor", "lyricsTextStyleAutoColor", "textStyle", "textStyleColor", "textStyleAutoColor"];
 var PLACEMENT_KEYS = ["monitor", "verticalPosition", "desktopLayer", "pauseWhenCovered", "hAnchor", "widgetWidth", "widgetHeight", "panelDisplayMode", "panelOrientation", "panelCardSizing", "panelCardScale"];
 // About the settings window, not the look: nothing but their own controls changes them.
-var PREFERENCE_KEYS = ["language", "liveApply"];
+var PREFERENCE_KEYS = ["language", "liveApply", "lockedParts"];
 var TRACK_INFO_KEYS = ["hoverDetails", "detailFields", "detailCustomize", "flipInfoButton", "onlineTrackInfo", "appleTrackInfo"];
 var DETAIL_FIELD_GROUPS = [
     {id: "detailSong", label: noop("Song"), opts: [["genre", noop("Genre")], ["length", noop("Length")], ["bpm", noop("BPM")], ["recordingNote", noop("Version")], ["comment", noop("Comment")]]},
@@ -115,6 +116,14 @@ function preserveTrackInfo(next, current) {
 
 function isPill(s) {
     return s.layoutMode === "pill" || s.layoutMode === "pillicon";
+}
+// Skyline, Sleeve, Needles, Big type and Flap board draw their own picture; the
+// Tape shows the chosen visualizer in its window.
+function drawsVisualizer(s) {
+    return Layouts.SCENES.indexOf(layoutValue(s)) === -1 || s.layoutMode === "tape";
+}
+function hasCover(s) {
+    return Layouts.SCENES.indexOf(layoutValue(s)) === -1 || s.layoutMode === "sleeve";
 }
 function notPill(s) {
     return !isPill(s);
@@ -192,6 +201,9 @@ var SECTIONS = [
         { k: "orbitGlowRing", type: "switch", label: noop("Glow ring"), desc: noop("A soft circle of light where the bars start, in the visualizer colour. It brightens with the bass.") },
         { k: "orbitCoverPulse", type: "switch", label: noop("Cover breathes with the bass"), when: function (s) { return s.orbitCenter !== "text" && s.orbitCenter !== "empty"; } }
     ], function (s) { return s.layoutMode === "orbit"; }),
+    tab("viz", noop("Visualizer"), [
+        { id: "sceneNote", type: "note", full: true, note: "scene" }
+    ], function (s) { return !drawsVisualizer(s); }),
     tab("viz", noop("Style"), [
         { id: "customVisualizers", type: "customStyle", full: true, label: noop("Custom visualizers"), desc: noop("Import a trusted QML style and use it in the waveform area. Orbit and lyrics-only layouts use their own visuals."), docs: CUSTOM_QML_DOCS },
         { k: "visualizerType", type: "tiles", full: true, label: noop("Visualizer"), desc: noop("Previews react to your colour, line and bloom settings."), tw: 104,
@@ -205,7 +217,7 @@ var SECTIONS = [
         { k: "lineWidth", type: "range", label: noop("Line weight"), desc: noop("Stroke width of lines and dot size."), min: 1, max: 8, step: .2, fmt: "fixed1" },
         { k: "fillWave", type: "switch", label: noop("Gradient fill"), desc: noop("Fill waves and liquid shapes, or soften Peak Bars with transparency."),
           when: function (s) { return s.layoutMode === "orbit" ? s.orbitStyle === "wave" : [0, 6, 10, 18].indexOf(s.visualizerType) !== -1; } }
-    ]),
+    ], drawsVisualizer),
     tab("controls", noop("Progress bar"), [
         { id: "customProgressBar", type: "customStyle", full: true, label: noop("Custom progress bars"), desc: noop("Import a trusted QML progress bar with playback timing and seeking."), docs: CUSTOM_QML_DOCS + "#custom-progress-bars" },
         { k: "progressBarStyle", type: "tiles", full: true, label: noop("Style"), desc: noop("Click anywhere on it in the widget to seek."), tw: 104,
@@ -243,7 +255,7 @@ var SECTIONS = [
         { k: "layoutMode", type: "tiles", full: true, label: noop("Layout"), desc: noop("Visualizer only fills a transparent widget with the selected effect. Lyrics only shows a scrollable verse with the current line highlighted. Uses online lyrics from LRCLIB."), tw: 104,
           get: layoutValue,
           set: function (v) { return v === "compact" ? { showMpris: false, layoutMode: "classic" } : { layoutMode: v, showMpris: true }; },
-          opts: [["visualizer", noop("Visualizer only")], ["classic", noop("Classic")], ["mirrored", noop("Mirrored")], ["inline", noop("Inline")], ["hero", noop("Hero wave")], ["stacked", noop("Stacked")], ["orbit", noop("Orbit")], ["lyrics", noop("Lyrics only")], ["poster", noop("Poster")], ["strip", noop("Slim strip")], ["pill", noop("Panel pill")], ["pillicon", noop("Panel icon")], ["compact", noop("No art")]]
+          opts: [["visualizer", noop("Visualizer only")], ["classic", noop("Classic")], ["mirrored", noop("Mirrored")], ["inline", noop("Inline")], ["hero", noop("Hero wave")], ["stacked", noop("Stacked")], ["orbit", noop("Orbit")], ["lyrics", noop("Lyrics only")], ["poster", noop("Poster")], ["strip", noop("Slim strip")], ["skyline", noop("Skyline")], ["sleeve", noop("Sleeve")], ["tape", noop("Tape")], ["needles", noop("Needles")], ["bigtype", noop("Big type")], ["flap", noop("Flap board")], ["pill", noop("Panel pill")], ["pillicon", noop("Panel icon")], ["compact", noop("No art")]]
               .map(function (o) { return { v: o[0], label: o[1], pv: "diagram" }; }) }
     ]),
     tab("layout", noop("Panel pill"), [
@@ -279,13 +291,13 @@ var SECTIONS = [
         { k: "artYouTubeThumbnail", type: "switch", label: noop("Full YouTube thumbnails"), desc: noop("YouTube Music passes on a zoomed-in crop of the video thumbnail, cutting off text at the top and bottom. Load the full thumbnail from YouTube instead; only the video ID is sent, to YouTube. Not used with Square, which crops the cover anyway."), when: function (s) { return (s.artFormat || "square") !== "square"; } },
         { k: "artScale", type: "range", label: noop("Size"), desc: noop("Capped by the layout height."), min: 60, max: 130, step: 5, fmt: "percent", when: notPill },
         { k: "artBorder", type: "seg", label: noop("Border"), opts: [["none", noop("None")], ["subtle", noop("Subtle")], ["accent", noop("Accent")]] }
-    ]),
+    ], hasCover),
     tab("art", noop("Effects"), [
         { k: "artGlow", type: "switch", label: noop("Colour glow"), desc: noop("A shadow tinted with the cover’s own colour.") },
         { k: "artTilt", type: "switch", label: noop("Cover tilt on hover"), desc: noop("A gentle tilt after hovering the cover. Click targets stay fixed; reduced motion disables it.") },
         { k: "artReflect", type: "switch", label: noop("Reflection"), desc: noop("A faint mirror image under the cover."), when: notPill },
         { k: "artGrayPaused", type: "switch", label: noop("Greyscale while paused") }
-    ]),
+    ], hasCover),
     tab("art", noop("When there is no cover"), [
         { k: "artFallback", type: "seg", label: noop("Placeholder"), desc: noop("Try the “No metadata” state."), opts: [["icon", noop("Player icon")], ["gradient", noop("Gradient")], ["letters", noop("Initials")]] },
         { k: "artClick", type: "seg", label: noop("Clicking the cover"), opts: [["none", noop("Nothing")], ["zoom", noop("Show large")], ["raise", noop("Open player")]] }
@@ -465,6 +477,10 @@ var SECTIONS = [
 ];
 
 var NOTES = {
+    scene: {
+        kde: noop("This layout is the visualizer: it draws its own picture from the music. Colours, sensitivity and detail still apply."),
+        hypr: noop("This layout is the visualizer: it draws its own picture from the music. Colours, sensitivity and detail still apply.")
+    },
     card: {
         kde: noop("Glass and Liquid blur the desktop wallpaper when it is available, with tint and highlights above it. Text and artwork stay sharp. Wallpaper blur requires GPU rendering; panels and hosts without a wallpaper source keep the translucent tint."),
         hypr: noop("Glass and Liquid are drawn by the widget. Add a blur layer rule for the audio-wave-visualizer namespace to blur behind them — on a Bottom-layer surface this re-blurs the whole monitor on every frame, so keep the frame rate low.")
@@ -549,15 +565,21 @@ var PRESETS = [
     preset("glass", ["desktop", "glass"], noop("Glass Classic"), noop("The layout people know, on a frosted card with a soft lift."), "neon", { showBg: true, surfaceStyle: "glass", bgRadius: 16, cardShadow: "soft", edgeHighlight: true }),
     preset("liquid", ["desktop", "glass"], noop("Liquid Glass"), noop("Clear glass, a light rim that follows your pointer, colour from the cover."), "sea", { layoutMode: "stacked", showBg: true, surfaceStyle: "liquid", glassTint: "clear", glassRefraction: .5, bgRadius: 28, accentFromArt: true, artShape: "squircle", artGlow: true, dockStyle: "accent", showSource: true, progressBarStyle: 8, titleSize: 12, cardShadow: "soft", visualizerType: 0, fillWave: true }),
     preset("poster", ["desktop"], noop("Poster"), noop("The title set big, the music as a soft texture behind it, and a large clock."), "dusk", { layoutMode: "poster", showAlbum: true, visualizerType: 2, vizColorMode: "gradient", glowWave: false, dockStyle: "bare", progressBarStyle: 1 }),
-    preset("posterhang", ["desktop"], noop("Poster · Hanging bars"), noop("A centred two-line title with bars hanging from the top edge behind it."), "olive", { layoutMode: "poster", posterAlign: "center", posterLines: 2, posterClock: false, posterVizOpacity: .5, visualizerType: 1, vizDirection: "down", glowWave: false, useSystemAccent: false, customColor: "#d1e5bd", dockStyle: "bare", progressBarStyle: 6 }),
+    preset("posterhang", ["desktop"], noop("Poster · Hanging bars"), noop("A centred two-line title with bars hanging from the top edge behind it."), "olive", { layoutMode: "poster", posterAlign: "center", posterLines: 2, posterClock: false, posterVizOpacity: .5, visualizerType: 1, vizDirection: "down", glowWave: false, useSystemAccent: false, customColor: "#d1e5bd", progressColorSource: "accent", dockStyle: "bare", progressBarStyle: 6 }),
     preset("stalactite", ["desktop", "adaptive"], noop("Stalactites"), noop("Peak bars hang from the top edge and drip toward the title. Ice palette."), "breeze", { layoutMode: "hero", visualizerType: 6, vizDirection: "down", vizColorMode: "palette", vizPalette: "ice", showBg: true, surfaceStyle: "glass", bgRadius: 18, cardShadow: "soft", showTimes: false, dockStyle: "bare" }),
+    preset("skyline", ["desktop"], noop("Skyline"), noop("The spectrum as a city at night. Buildings rise and light their windows with the music."), "dusk", { layoutMode: "skyline", vizColorMode: "palette", vizPalette: "ember", progressColorSource: "visualizer", progressBarStyle: 1, showTimes: false, dockStyle: "bare" }),
+    preset("sleeve", ["desktop"], noop("Sleeve"), noop("The record slides out of its cover when you press play and goes back in when you pause."), "breeze", { layoutMode: "sleeve", accentFromArt: true, artShape: "sharp", artGlow: true, progressColorSource: "accent", progressBarStyle: 1, showTimes: false, dockStyle: "bare" }),
+    preset("tape", ["desktop"], noop("Tape"), noop("A cassette with the title written by hand. The reels wind as the song plays."), "sea", { layoutMode: "tape", accentFromArt: true, visualizerType: 22, glowWave: false, progressBarStyle: -1, dockStyle: "bare" }),
+    preset("needles", ["desktop"], noop("Needles"), noop("Two warm level meters, left and right, with needles that swing with real weight."), "dusk", { layoutMode: "needles", showBg: true, surfaceStyle: "color", bgColor: "#1b1412", artBgTransparency: .92, bgRadius: 16, useSystemAccent: false, customColor: "#f0b45c", progressColorSource: "accent", progressBarStyle: 1, showTimes: false, dockStyle: "bare", cardShadow: "soft" }),
+    preset("bigtype", ["desktop"], noop("Big type"), noop("The title is the visualizer: every letter stretches with its own part of the sound."), "neon", { layoutMode: "bigtype", textAlign: "center", useSystemAccent: false, customColor: "#fff1dc", progressColorSource: "accent", progressBarStyle: 1, showTimes: false, dockStyle: "bare" }),
+    preset("flap", ["desktop"], noop("Flap board"), noop("A station board whose letters flip over when the track changes."), "olive", { layoutMode: "flap", useSystemAccent: false, customColor: "#ffc65c", showSource: true, progressBarStyle: -1, dockStyle: "bare" }),
     preset("orbit", ["desktop", "adaptive"], noop("Orbit"), noop("The cover is the centre; bars circle it, rotate slowly, and the cover breathes with the bass."), "neon", { layoutMode: "orbit", orbitStyle: "bars", artShape: "circle", showBg: true, surfaceStyle: "glass", bgRadius: 28, vizColorMode: "cover", accentFromArt: true, cardShadow: "soft", edgeHighlight: true, dockStyle: "accent", progressBarStyle: 1, showTimes: false }),
     preset("halo", ["desktop", "adaptive"], noop("Halo"), noop("A spinning record inside a soft ribbon halo, with a progress ring. Iris palette."), "dusk", { layoutMode: "orbit", orbitStyle: "ribbon", artShape: "vinyl", vizColorMode: "palette", vizPalette: "iris", hueReactive: true, bloom: 1.2, dockStyle: "bare", progressBarStyle: 10, showSource: true }),
     preset("sunburst", ["desktop"], noop("Sunburst"), noop("Sparks fly off the cover on every beat. Ember palette on a dark tint."), "sea", { layoutMode: "orbit", orbitStyle: "sparks", artShape: "squircle", vizColorMode: "palette", vizPalette: "ember", showBg: true, bgColor: "#0a0b10", artBgTransparency: .75, bgRadius: 24, progressBarStyle: 5, showTimes: false }),
     preset("dothalo", ["desktop", "adaptive"], noop("Dot Halo"), noop("A dotted neon ring spikes outward on every beat. Swap the custom colour for any glow."), "neon", { layoutMode: "orbit", orbitStyle: "dots", artShape: "circle", vizColorMode: "solid", useSystemAccent: false, customColor: "#39ff14", bloom: 1.4, orbitReach: 1.15, showBg: true, bgColor: "#05070a", artBgTransparency: .8, bgRadius: 24, progressBarStyle: 1, showTimes: false, dockStyle: "bare" }),
     preset("spectrum", ["desktop"], noop("Circular Spectrum"), noop("Thin bars around a glowing circle with the cover and title inside. No card, so it sits on any wallpaper."), "neon", { layoutMode: "orbit", orbitStyle: "bars", orbitCenter: "coverText", orbitGlowRing: true, orbitRotate: false, orbitCoverPulse: false, orbitReach: .9, lineWidth: 1.2, artShape: "circle", vizColorMode: "solid", useSystemAccent: false, customColor: "#3fb8ff", bloom: 1.3, showBg: false, progressBarStyle: 10, showTimes: false, dockStyle: "bare", controlsOnHover: true }),
     preset("orbiticon", ["panel"], noop("Orbit Icon"), noop("A tiny radial ring around the cover, living in the bar."), "breeze", { layoutMode: "pillicon", pillEq: "wave", artShape: "circle", vizColorMode: "palette", vizPalette: "aurora", hoverDetails: "tooltip" }, "hypr"),
-    preset("quiet", ["desktop", "glass"], noop("Quiet Glass"), noop("Title leads, calm mirror bars, one soft accent, round play button."), "olive", { layoutMode: "stacked", showBg: true, surfaceStyle: "glass", bgRadius: 22, useSystemAccent: false, customColor: "#d1e5bd", visualizerType: 2, glowWave: false, progressBarStyle: 1, dockStyle: "accent", showSource: true, cardShadow: "soft", edgeHighlight: true, titleSize: 12 }),
+    preset("quiet", ["desktop", "glass"], noop("Quiet Glass"), noop("Title leads, calm mirror bars, one soft accent, round play button."), "olive", { layoutMode: "stacked", showBg: true, surfaceStyle: "glass", bgRadius: 22, useSystemAccent: false, customColor: "#d1e5bd", progressColorSource: "accent", visualizerType: 2, glowWave: false, progressBarStyle: 1, dockStyle: "accent", showSource: true, cardShadow: "soft", edgeHighlight: true, titleSize: 12 }),
     preset("panelpill", ["panel"], noop("Panel Pill"), noop("Text pill for Plasma panels with a mini visualizer that follows the music."), "breeze", { layoutMode: "pill", pillEq: "wave", pillProgress: "underline", pillControls: "play", hoverDetails: "tooltip" }, "kde"),
     preset("baricon", ["panel"], noop("Bar Icon"), noop("Just the cover with a progress ring, for a Hyprland bar."), "neon", { layoutMode: "pillicon", artShape: "circle", pillProgress: "ring", pillEq: "live", hoverDetails: "tooltip" }, "hypr"),
     preset("ribbonpill", ["panel", "adaptive"], noop("Ribbon Pill"), noop("A glowing silk ribbon living in the panel, Aurora palette."), "dusk", { layoutMode: "pill", pillEq: "wave", visualizerType: 15, vizColorMode: "palette", vizPalette: "aurora", hueReactive: true, pillArt: false, pillContent: "title", showBg: true, surfaceStyle: "glass" }, "kde"),
@@ -567,7 +589,7 @@ var PRESETS = [
     preset("lyricsonly", ["desktop"], noop("Lyrics only"), noop("Room to read: surrounding lines, a clear current line, and automatic scrolling. Online lyrics from LRCLIB."), "sea", { layoutMode: "lyrics", showLyrics: true, showBg: true, surfaceStyle: "color", bgColor: "#101318", artBgTransparency: .92, bgRadius: 22, titleSize: 14, showArtThumb: false, hoverDetails: "off", cardShadow: "soft" }),
     preset("lyrics", ["desktop", "adaptive"], noop("Lyrics Card"), noop("Synced lyric line under the artist, Ribbon wave, cover palette."), "sea", { layoutMode: "stacked", showBg: true, surfaceStyle: "atmosphere", showLyrics: true, accentFromArt: true, visualizerType: 10, vizColorMode: "cover", bgRadius: 22, dockStyle: "accent", progressBarStyle: 5, showTimes: false, cardShadow: "soft" }),
     preset("cd", ["desktop"], noop("CD Player"), noop("Spinning disc art, squiggle seek bar, flips over for track details."), "day", { layoutMode: "inline", artShape: "cd", showBg: true, surfaceStyle: "glass", bgRadius: 18, progressBarStyle: 5, hoverDetails: "flip", detailFields: "album,track,genre,format", cardShadow: "soft", dockStyle: "bare", visualizerType: 9 }),
-    preset("solid", ["desktop"], noop("Soft Solid"), noop("Warm mineral surface and crisp dark text. No blur needed."), "day", { layoutMode: "inline", showBg: true, surfaceStyle: "solid", bgRadius: 14, useSystemAccent: false, customColor: "#5c734c", glowWave: false, progressBarStyle: 6, dockStyle: "bare", visualizerType: 6, cardShadow: "soft", showTimes: false }),
+    preset("solid", ["desktop"], noop("Soft Solid"), noop("Warm mineral surface and crisp dark text. No blur needed."), "day", { layoutMode: "inline", showBg: true, surfaceStyle: "solid", bgRadius: 14, useSystemAccent: false, customColor: "#5c734c", progressColorSource: "accent", glowWave: false, progressBarStyle: 6, dockStyle: "bare", visualizerType: 6, cardShadow: "soft", showTimes: false }),
     preset("neon", ["current", "desktop"], noop("Neon Night"), noop("Dark tint, mirror bars and the glowing pulse bar."), "neon", { showBg: true, bgColor: "#0a0b10", bgRadius: 12, useSystemAccent: false, customColor: "#c084fc", visualizerType: 2, progressBarStyle: 2, artBgTransparency: .82 }),
     preset("arcade", ["desktop"], noop("Arcade"), noop("LED meter with hot peaks, pixel-sharp art, time-only readout."), "breeze", { visualizerType: 7, glowWave: false, artShape: "sharp", progressBarStyle: 9, showBg: true, bgColor: "#0b0d0c", bgRadius: 4, useSystemAccent: false, customColor: "#5dff9e", artBorder: "accent", dockStyle: "bare", grain: true }),
     preset("vinyl", ["desktop", "adaptive"], noop("Vinyl"), noop("A record that spins while playing, sparkles, colour from the cover."), "dusk", { layoutMode: "inline", artShape: "vinyl", showBg: true, surfaceStyle: "glass", bgRadius: 18, visualizerType: 14, accentFromArt: true, progressBarStyle: 4, showTimes: false, dockStyle: "accent", cardShadow: "soft", grain: true }),
@@ -588,14 +610,62 @@ function copy(object) {
 // How the user's own covers are shown, not part of any look.
 var ARTWORK_KEYS = ["artFormat", "artYouTubeThumbnail"];
 
-// next = { ...defaults, ...preset } with placement and artwork format kept and,
-// optionally, colours.
-function applyPreset(defaults, current, settings, keepColors) {
-    var next = copy(defaults);
-    for (var key in settings)
-        next[key] = settings[key];
-    if (keepColors)
-        COLOR_KEYS.forEach(function (k) { if (current[k] !== undefined) next[k] = current[k]; });
+// Parts of a look that can be locked: presets, Surprise me and daily looks then
+// leave them as they are. `tab` names the studio tab holding the part's settings.
+var LOCK_PARTS = [
+    {id: "cover", tab: "art", label: noop("Cover")},
+    {id: "text", tab: "info", label: noop("Title & text")},
+    {id: "viz", tab: "viz", label: noop("Visualizer")},
+    {id: "progress", tab: "controls", label: noop("Progress")},
+    {id: "buttons", tab: "buttons", label: noop("Buttons")},
+    {id: "layout", tab: "layout", label: noop("Layout")},
+    {id: "card", tab: "card", label: noop("Card")},
+    {id: "colors", tab: "colors", label: noop("Colours")}
+];
+var TEXT_KEYS = ["titleSize", "textAlign", "marquee", "showAlbum", "showSource", "showPlayerSwitch", "showLyrics"];
+// Settings a tab stores without a row of their own.
+var LOCK_EXTRAS = {
+    viz: ["customVisualizer"], progress: ["customProgressBar", "showTimes", "timeFormat"], buttons: ["customButtons"],
+    layout: ["showMpris"], card: ["artBg"], text: TEXT_KEYS, colors: COLOR_KEYS
+};
+var lockKeyCache = {};
+function lockKeys(id) {
+    if (lockKeyCache[id])
+        return lockKeyCache[id];
+    var part = LOCK_PARTS.filter(function (p) { return p.id === id; })[0];
+    if (!part)
+        return [];
+    var keys = (LOCK_EXTRAS[id] || []).slice();
+    if (id !== "text")
+        SECTIONS.filter(function (section) { return section.tab === part.tab; }).forEach(function (section) {
+            section.rows.forEach(function (row) {
+                if (row.k && keys.indexOf(row.k) === -1 && TEXT_KEYS.indexOf(row.k) === -1 && (id === "colors" || COLOR_KEYS.indexOf(row.k) === -1))
+                    keys.push(row.k);
+            });
+        });
+    return lockKeyCache[id] = keys;
+}
+function lockedParts(state) {
+    return fields(state && state.lockedParts).filter(function (id) { return lockKeys(id).length > 0; });
+}
+function toggleLock(state, id) {
+    var locked = lockedParts(state);
+    return {lockedParts: (locked.indexOf(id) === -1 ? locked.concat([id]) : locked.filter(function (value) { return value !== id; })).join(",")};
+}
+function tabLock(tabId) {
+    return LOCK_PARTS.filter(function (part) { return part.tab === tabId && part.id !== "text"; })[0] || null;
+}
+function keepLocked(next, current) {
+    lockedParts(current).forEach(function (id) {
+        lockKeys(id).forEach(function (key) { if (current[key] !== undefined) next[key] = current[key]; });
+    });
+    return next;
+}
+
+// next = { ...defaults, ...preset } with placement, artwork format and locked
+// parts kept.
+function applyPreset(defaults, current, settings) {
+    var next = keepLocked(Object.assign(copy(defaults), settings), current);
     PLACEMENT_KEYS.concat(PREFERENCE_KEYS, ARTWORK_KEYS, ["panelAppearance", "popupAppearance", "customVisualizers", "customProgressBars", "customButtonStyles", "userPresets", "favoritePresets", "autoDailyLook", "dailyLookApplied"]).forEach(function (k) { if (current[k] !== undefined) next[k] = current[k]; });
     return next;
 }
@@ -628,7 +698,7 @@ function changedKeys(defaults, current) {
 }
 
 function matchesPreset(defaults, current, p) {
-    var target = applyPreset(defaults, current, p.s, false);
+    var target = applyPreset(defaults, current, p.s);
     for (var key in defaults) {
         if (key === "panelAppearance" || key === "popupAppearance" || key === "autoDailyLook" || key === "dailyLookApplied" || key === "favoritePresets" || key === "userPresets" || key === "customVisualizers" || key === "customProgressBars" || key === "customButtonStyles" || PLACEMENT_KEYS.indexOf(key) !== -1)
             continue;
@@ -656,7 +726,7 @@ function surprise(defaults, current, extraLayouts) {
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
     function coin(p) { return Math.random() < p; }
     var next = applyPreset(defaults, current, normalize({
-        layoutMode: pick(["classic", "classic", "mirrored", "inline", "hero", "stacked", "strip", "pill", "orbit", "orbit", "poster"].concat(extraLayouts || [])),
+        layoutMode: pick(["classic", "classic", "mirrored", "inline", "hero", "stacked", "strip", "pill", "orbit", "orbit", "poster", "skyline", "sleeve", "tape", "needles", "bigtype", "flap"].concat(extraLayouts || [])),
         vizDirection: pick(["up", "up", "down"]), orbitStyle: pick(["bars", "wave", "dots", "ribbon", "sparks"]),
         visualizerType: Math.floor(Math.random() * VIZ.length), progressBarStyle: Math.floor(Math.random() * PBS.length),
         showBg: coin(.8), surfaceStyle: pick(["color", "art", "glass", "liquid", "atmosphere", "solid"]), bgRadius: pick([10, 14, 18, 22, 26]),
@@ -664,7 +734,7 @@ function surprise(defaults, current, extraLayouts) {
         accentFromArt: coin(.5), vizColorMode: pick(["solid", "gradient", "cover", "palette", "rainbow"]), vizPalette: pick(Object.keys(PALETTES)),
         fillWave: coin(.5), glowWave: coin(.6), cardShadow: pick(["none", noop("soft"), "lifted"]), edgeHighlight: coin(.5), artGlow: coin(.4),
         showSource: coin(.4), showAlbum: coin(.4), pillEq: pick(["static", "live", "wave"]), pillProgress: pick(["off", "underline", "ring"])
-    }), false);
+    }));
     return preserveTrackInfo(next, current);
 }
 
@@ -684,7 +754,7 @@ function dailyUpdate(defaults, current, day) {
     keys.forEach(function (key) {
         if (PLACEMENT_KEYS.indexOf(key) === -1 && TRACK_INFO_KEYS.indexOf(key) === -1 && defaults[key] !== undefined) next[key] = defaults[key];
     });
-    Object.assign(next, dailyLook(day).s);
+    keepLocked(Object.assign(next, dailyLook(day).s), current);
     next.dailyLookApplied = day;
     return preserveTrackInfo(next, current);
 }

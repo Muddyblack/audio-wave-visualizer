@@ -6,7 +6,7 @@ var sharedKeys = ["appleTrackInfo", "onlineTrackInfo", "artYouTubeThumbnail", "p
     "sensitivity", "noiseReduction", "lowCutoff", "highCutoff", "frequencyScale",
     "bassWeight", "trebleWeight", "silenceDecay", "framerate", "alwaysVisible",
     "gpuDebug", "language", "followSystemFont", "reducedMotion", "batterySaver", "simpleRender", "autoPillInPanel", "panelDisplayMode", "panelOrientation", "panelCardSizing", "panelCardScale",
-    "autoDailyLook", "dailyLookApplied", "favoritePresets", "userPresets",
+    "autoDailyLook", "dailyLookApplied", "lockedParts", "favoritePresets", "userPresets",
     "customVisualizers", "customProgressBars", "customButtonStyles", "lyricsOffset",
     "monitor", "verticalPosition", "desktopLayer", "pauseWhenCovered", "hAnchor",
     "widgetWidth", "widgetHeight", "dockMode", "dockMargin", "barHeight",

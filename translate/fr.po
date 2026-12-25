@@ -438,25 +438,25 @@ msgstr "Aucune lecture en cours"
 msgid "Start music in any player"
 msgstr "Lancez de la musique dans un lecteur"
 
-msgid "Delay lyrics by 100 milliseconds"
-msgstr "Retarder les paroles de 100 millisecondes"
-
 msgid "Delay lyrics 100 ms (−)"
 msgstr "Retarder les paroles de 100 ms (−)"
 
-msgid "Reset lyrics timing offset"
-msgstr "Réinitialiser le décalage des paroles"
+msgid "Delay lyrics by 100 milliseconds"
+msgstr "Retarder les paroles de 100 millisecondes"
 
 msgid "Reset timing; positive values show lyrics earlier"
 msgstr ""
 "Réinitialiser le décalage ; les valeurs positives affichent les paroles plus "
 "tôt"
 
-msgid "Advance lyrics by 100 milliseconds"
-msgstr "Avancer les paroles de 100 millisecondes"
+msgid "Reset lyrics timing offset"
+msgstr "Réinitialiser le décalage des paroles"
 
 msgid "Advance lyrics 100 ms (+)"
 msgstr "Avancer les paroles de 100 ms (+)"
+
+msgid "Advance lyrics by 100 milliseconds"
+msgstr "Avancer les paroles de 100 millisecondes"
 
 msgid "Follow current line"
 msgstr "Suivre la ligne actuelle"
@@ -603,6 +603,9 @@ msgstr "En cours…"
 msgid "Run diagnostics"
 msgstr "Lancer le diagnostic"
 
+msgid "Lock: keep this part when I try another look"
+msgstr "Verrouiller : garder cette partie quand j’essaie un autre style"
+
 msgid "Track details must be a list."
 msgstr "Les détails du morceau doivent être une liste."
 
@@ -667,8 +670,11 @@ msgstr "Toutes les catégories"
 msgid "Preset category"
 msgstr "Catégorie du préréglage"
 
-msgid "Keep my colours"
-msgstr "Conserver mes couleurs"
+msgid ""
+"Lock what you like. Presets, Surprise me and daily looks leave it alone."
+msgstr ""
+"Verrouillez ce qui vous plaît. Les préréglages, « Surprenez-moi » et les "
+"styles quotidiens n’y touchent pas."
 
 msgid "Hide preview options"
 msgstr "Masquer les options d’aperçu"
@@ -883,6 +889,9 @@ msgstr "Lissajous stéréo"
 msgid "Gravity Sparks"
 msgstr "Étincelles gravitationnelles"
 
+msgid "Round Mirror Bars"
+msgstr "Barres en miroir arrondies"
+
 msgid "Glassy Sleek"
 msgstr "Verre épuré"
 
@@ -1085,6 +1094,9 @@ msgstr ""
 msgid "Cover breathes with the bass"
 msgstr "La pochette respire au rythme des basses"
 
+msgid "Visualizer"
+msgstr "Visualiseur"
+
 msgid "Style"
 msgstr "Style"
 
@@ -1094,9 +1106,6 @@ msgid ""
 msgstr ""
 "Importez un style QML de confiance pour la zone de visualisation. Les "
 "dispositions Orbite et Paroles uniquement utilisent leurs propres visuels."
-
-msgid "Visualizer"
-msgstr "Visualiseur"
 
 msgid "Previews react to your colour, line and bloom settings."
 msgstr ""
@@ -1364,6 +1373,24 @@ msgstr "Affiche"
 
 msgid "Slim strip"
 msgstr "Bande fine"
+
+msgid "Skyline"
+msgstr "Skyline"
+
+msgid "Sleeve"
+msgstr "Pochette"
+
+msgid "Tape"
+msgstr "Cassette"
+
+msgid "Needles"
+msgstr "Aiguilles"
+
+msgid "Big type"
+msgstr "Grand titre"
+
+msgid "Flap board"
+msgstr "Panneau à volets"
 
 msgid "Panel icon"
 msgstr "Icône du panneau"
@@ -2502,6 +2529,14 @@ msgstr ""
 "projet"
 
 msgid ""
+"This layout is the visualizer: it draws its own picture from the music. "
+"Colours, sensitivity and detail still apply."
+msgstr ""
+"Cette disposition est elle-même le visualiseur : elle dessine sa propre "
+"image à partir de la musique. Les couleurs, la sensibilité et le niveau de "
+"détail s’appliquent toujours."
+
+msgid ""
 "Glass and Liquid blur the desktop wallpaper when it is available, with tint "
 "and highlights above it. Text and artwork stay sharp. Wallpaper blur "
 "requires GPU rendering; panels and hosts without a wallpaper source keep the "
@@ -2601,6 +2636,41 @@ msgid ""
 msgstr ""
 "Les barres de crête pendent du bord supérieur et descendent vers le titre. "
 "Palette Glace."
+
+msgid ""
+"The spectrum as a city at night. Buildings rise and light their windows with "
+"the music."
+msgstr ""
+"Le spectre devient une ville la nuit. Les immeubles s’élèvent et allument "
+"leurs fenêtres avec la musique."
+
+msgid ""
+"The record slides out of its cover when you press play and goes back in when "
+"you pause."
+msgstr "Le disque sort de sa pochette à la lecture et y retourne en pause."
+
+msgid ""
+"A cassette with the title written by hand. The reels wind as the song plays."
+msgstr ""
+"Une cassette au titre écrit à la main. Les bobines s’enroulent au fil du "
+"morceau."
+
+msgid ""
+"Two warm level meters, left and right, with needles that swing with real "
+"weight."
+msgstr ""
+"Deux vumètres chaleureux, gauche et droite, dont les aiguilles ont un vrai "
+"poids."
+
+msgid ""
+"The title is the visualizer: every letter stretches with its own part of the "
+"sound."
+msgstr ""
+"Le titre est le visualiseur : chaque lettre s’étire avec sa propre partie du "
+"son."
+
+msgid "A station board whose letters flip over when the track changes."
+msgstr "Un panneau de gare dont les lettres basculent quand le morceau change."
 
 msgid ""
 "The cover is the centre; bars circle it, rotate slowly, and the cover "
@@ -2793,6 +2863,12 @@ msgstr ""
 "Sans colonne de pochette : uniquement le visualiseur, la progression et le "
 "titre."
 
+msgid "Title & text"
+msgstr "Titre et texte"
+
+msgid "Colours"
+msgstr "Couleurs"
+
 msgid "soft"
 msgstr "doux"
 
@@ -2901,9 +2977,6 @@ msgstr "Infos du morceau"
 
 msgid "Lyrics"
 msgstr "Paroles"
-
-msgid "Colours"
-msgstr "Couleurs"
 
 msgid "Behaviour"
 msgstr "Comportement"

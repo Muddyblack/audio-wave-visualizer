@@ -1,6 +1,6 @@
 .pragma library
 
-// Shared stateless Canvas drawing for desktop and browser styles 6–21.
+// Shared stateless Canvas drawing for desktop and browser styles 6–22.
 // The audio-frame owner supplies levels, peaks, particles, ripples and time.
 // In particular, painting twice cannot advance a particle or decay a peak.
 
@@ -284,6 +284,18 @@ function draw(ctx, o) {
         for (let i = 0; i < n; i++)
             roundRect(ctx, i * slot + (slot - bw) / 2,
                       h - (o.peaks[i] || 0) * h * .86 - 4, bw, 2, 1);
+        ctx.fill();
+        break;
+    }
+    case 22: {
+        // One capsule per bar: round at both ends, however quiet.
+        const slot = w / n, bw = Math.max(1.5, slot * .68);
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+            const reach = Math.max(1, levels[i] * h * .46);
+            roundRect(ctx, i * slot + (slot - bw) / 2, c - reach, bw, reach * 2, bw / 2);
+        }
+        halo(ctx, glow, 7, glowColor);
         ctx.fill();
         break;
     }

@@ -39,7 +39,7 @@ Column {
                 studio: picker.studio
                 name: look.name
                 backdrop: look.bd
-                settings: Schema.applyPreset(picker.studio.defaults, {}, look.s, false)
+                settings: Schema.applyPreset(picker.studio.defaults, {}, look.s)
                 active: Schema.matchesPreset(picker.studio.defaults, picker.studio.draft, look)
                 favorite: picker.studio.favorites.indexOf(look.id) !== -1
                 onFavoriteToggled: {

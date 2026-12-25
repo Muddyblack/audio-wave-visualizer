@@ -90,7 +90,7 @@ TestCase {
             }
         };
         const rows = [];
-        for (const mode of ["classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit", "pill"])
+        for (const mode of ["classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit", "skyline", "sleeve", "tape", "needles", "bigtype", "flap", "pill"])
             for (const extra in extras)
                 rows.push({
                     tag: mode + "+" + extra,
@@ -112,7 +112,7 @@ TestCase {
         for (const preset of Schema.PRESETS.filter(preset => preset.id !== "lyricsonly"))
             rows.push({
                 tag: "preset " + preset.id,
-                settings: Schema.applyPreset(defaults, defaults, preset.s, false)
+                settings: Schema.applyPreset(defaults, defaults, preset.s)
             });
         return [].concat(...[10, 72].map(points => rows.map(row => Object.assign({}, row, {
                     tag: row.tag + " " + points + "pt",
@@ -164,6 +164,20 @@ TestCase {
         }
         if (["canvasLoader", "posterTexture", "orbitCanvas"].includes(item.objectName))
             found.wave = box.height;
+        // Big type sets its letters closer than their line boxes; what counts is
+        // that the title as a whole stays clear of the lines below it.
+        if (item.objectName === "bigTitle") {
+            found.texts.push({
+                label: "big title",
+                left: box.x,
+                right: box.x + box.width,
+                top: box.y,
+                bottom: box.y + box.height,
+                clipTop: clipTop,
+                clipBottom: clipBottom
+            });
+            return;
+        }
         if (["progressBar", "playArea"].includes(item.objectName))
             found.controls.push({
                 label: item.objectName,
@@ -171,15 +185,17 @@ TestCase {
                 bottom: box.y + box.height
             });
         if (typeof item.text === "string" && item.text !== "" && item.paintedHeight !== undefined) {
-            const painted = Math.min(item.paintedWidth, box.width);
+            // Painted sizes are in the item's own units; the cassette is scaled.
+            const unit = item.height > 0 ? box.height / item.height : 1, paintedHeight = item.paintedHeight * unit;
+            const painted = Math.min(item.paintedWidth * unit, box.width);
             const left = box.x + (item.horizontalAlignment === Text.AlignHCenter ? (box.width - painted) / 2 : item.horizontalAlignment === Text.AlignRight ? box.width - painted : 0);
-            const top = box.y + (item.verticalAlignment === Text.AlignVCenter ? (box.height - item.paintedHeight) / 2 : item.verticalAlignment === Text.AlignBottom ? box.height - item.paintedHeight : 0);
+            const top = box.y + (item.verticalAlignment === Text.AlignVCenter ? (box.height - paintedHeight) / 2 : item.verticalAlignment === Text.AlignBottom ? box.height - paintedHeight : 0);
             found.texts.push({
                 label: item.text.slice(0, 16),
                 left: left,
                 right: left + painted,
                 top: top,
-                bottom: top + item.paintedHeight,
+                bottom: top + paintedHeight,
                 clipTop: clipTop,
                 clipBottom: clipBottom
             });

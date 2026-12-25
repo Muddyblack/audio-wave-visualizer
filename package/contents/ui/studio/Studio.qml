@@ -94,7 +94,7 @@ Rectangle {
     property int currentTabIndex: 0
     property string query: ""
     onCurrentTabIndexChanged: body.contentY = 0
-    property bool keepColors: false
+    readonly property var lockedParts: Schema.lockedParts(draft)
     property string presetFilter: "all"
     property string day: Schema.localDay()
     readonly property var daily: Schema.dailyLook(day)
@@ -256,8 +256,11 @@ Rectangle {
     function applyLook(settings) {
         if (!acceptsPreset(settings))
             return;
-        const next = Schema.applyPreset(defaults, draft, settings, keepColors);
+        const next = Schema.applyPreset(defaults, draft, settings);
         edited(next);
+    }
+    function toggleLock(part) {
+        update(Schema.toggleLock(draft, part));
     }
     function userPresetList() {
         return library.presets;
@@ -694,6 +697,10 @@ Rectangle {
                     Item {
                         width: 1
                         height: 0
+                    }
+                    PartLock {
+                        width: sections.width
+                        studio: studioRoot
                     }
                     Repeater {
                         model: studioRoot.ready ? Schema.SECTIONS.length : 0

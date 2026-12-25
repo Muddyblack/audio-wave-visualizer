@@ -23,13 +23,16 @@ Item {
         inputSource: vis.configuration.inputSource ?? "auto"
         runtimeDirectory: vis.resolvedRunDir
         framerate: vis.configuration.framerate
-        active: vis.active && vis.plasmoidVisible && [19, 20].includes(vis.configuration.visualizerType ?? 0)
+        active: vis.active && vis.plasmoidVisible && ([19, 20].includes(vis.configuration.visualizerType ?? 0) || vis.configuration.layoutMode === "needles")
     }
     property real frameTimeMs: 0
     // Settled audible tones still drive decorative motion. Keep the original
     // clock suppression for default styles and for settled silence.
     readonly property bool motionClockRequired: {
         const style = configuration.visualizerType ?? 0;
+        // Reels and records move with the frame clock.
+        if (["sleeve", "tape"].includes(configuration.layoutMode) && !(configuration.reducedMotion ?? false))
+            return true;
         return style === 6 || (!(configuration.reducedMotion ?? false) && (configuration.customVisualizer || configuration.customProgressBar || [9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(style) || configuration.vizColorMode === "rainbow" || (configuration.hueReactive ?? false)));
     }
     // Normalized source energy, before display smoothing, mirroring or taper.

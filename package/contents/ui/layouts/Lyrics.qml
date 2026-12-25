@@ -27,6 +27,7 @@ FocusScope {
     implicitHeight: Layouts.size(cfg)[1]
 
     function setOffset(value) {
+        timingShown.restart();
         if (typeof view.setLyricsOffset === "function")
             view.setLyricsOffset(value);
         else
@@ -189,45 +190,100 @@ FocusScope {
         }
     }
 
-    Row {
+    // Timing: one quiet pill in the card's own ink, there when the pointer is
+    // over the card and for a moment after a keyboard change.
+    component TimingButton: Item {
+        id: timingButton
+        property string text: ""
+        property string tip: ""
+        signal clicked
+        implicitWidth: Math.max(22, timingLabel.implicitWidth + 10)
+        implicitHeight: 20
+        Accessible.role: Accessible.Button
+        Accessible.onPressAction: clicked()
+        Controls.ToolTip.visible: timingArea.containsMouse
+        Controls.ToolTip.text: tip
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: root.view.textColor
+            opacity: 0.14
+            visible: timingArea.containsMouse
+        }
+        Text {
+            id: timingLabel
+            anchors.centerIn: parent
+            text: timingButton.text
+            textFormat: Text.PlainText
+            color: root.view.textColor
+            opacity: timingArea.containsMouse ? 1 : 0.75
+            font.family: root.view.defaultFontFamily
+            font.pixelSize: SystemText.px(10, 12)
+            font.features: ({
+                    "tnum": 1
+                })
+        }
+        MouseArea {
+            id: timingArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                timingButton.clicked();
+                root.forceActiveFocus();
+            }
+        }
+    }
+    Rectangle {
         id: timingControls
         objectName: "lyricsTimingControls"
+        readonly property color ink: root.view.textColor
+        readonly property bool wanted: root.view.cardHovered || timingHover.hovered || timingShown.running
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        anchors.margins: 4
-        spacing: 3
+        anchors.margins: 6
+        width: timingRow.implicitWidth + 4
+        height: timingRow.implicitHeight + 4
+        radius: height / 2
+        color: Qt.rgba(ink.r, ink.g, ink.b, 0.1)
+        border.color: Qt.rgba(ink.r, ink.g, ink.b, 0.12)
         visible: lines.count > 0
-        Controls.ToolButton {
-            objectName: "lyricsOffsetMinus"
-            text: "−"
-            Accessible.name: I18n.i18n("Delay lyrics by 100 milliseconds")
-            Controls.ToolTip.visible: hovered
-            Controls.ToolTip.text: I18n.i18n("Delay lyrics 100 ms (−)")
-            onClicked: {
-                root.nudge(-1);
-                root.forceActiveFocus();
+        opacity: wanted ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 200
             }
         }
-        Controls.ToolButton {
-            objectName: "lyricsOffsetReset"
-            text: ((root.cfg.lyricsOffset ?? 0) >= 0 ? "+" : "") + Math.round((root.cfg.lyricsOffset ?? 0) * 1000) + " ms"
-            Accessible.name: I18n.i18n("Reset lyrics timing offset")
-            Controls.ToolTip.visible: hovered
-            Controls.ToolTip.text: I18n.i18n("Reset timing; positive values show lyrics earlier")
-            onClicked: {
-                root.setOffset(0);
-                root.forceActiveFocus();
-            }
+        HoverHandler {
+            id: timingHover
         }
-        Controls.ToolButton {
-            objectName: "lyricsOffsetPlus"
-            text: "+"
-            Accessible.name: I18n.i18n("Advance lyrics by 100 milliseconds")
-            Controls.ToolTip.visible: hovered
-            Controls.ToolTip.text: I18n.i18n("Advance lyrics 100 ms (+)")
-            onClicked: {
-                root.nudge(1);
-                root.forceActiveFocus();
+        Timer {
+            id: timingShown
+            interval: 1500
+        }
+        Row {
+            id: timingRow
+            anchors.centerIn: parent
+            TimingButton {
+                objectName: "lyricsOffsetMinus"
+                text: "−"
+                tip: I18n.i18n("Delay lyrics 100 ms (−)")
+                Accessible.name: I18n.i18n("Delay lyrics by 100 milliseconds")
+                onClicked: root.nudge(-1)
+            }
+            TimingButton {
+                objectName: "lyricsOffsetReset"
+                text: ((root.cfg.lyricsOffset ?? 0) >= 0 ? "+" : "") + Math.round((root.cfg.lyricsOffset ?? 0) * 1000) + " ms"
+                tip: I18n.i18n("Reset timing; positive values show lyrics earlier")
+                Accessible.name: I18n.i18n("Reset lyrics timing offset")
+                onClicked: root.setOffset(0)
+            }
+            TimingButton {
+                objectName: "lyricsOffsetPlus"
+                text: "+"
+                tip: I18n.i18n("Advance lyrics 100 ms (+)")
+                Accessible.name: I18n.i18n("Advance lyrics by 100 milliseconds")
+                onClicked: root.nudge(1)
             }
         }
     }
