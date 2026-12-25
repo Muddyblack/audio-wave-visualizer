@@ -13,7 +13,7 @@
     <img src="https://img.shields.io/badge/KDE_Store-Download-1d99f3?style=for-the-badge&logo=kde&logoColor=white" alt="KDE Store Download" />
   </a>
   <a href="docs/gallery.md">
-    <img src="https://img.shields.io/badge/Preset_Gallery-See_All_28-7928ca?style=for-the-badge" alt="See Every Preset" />
+    <img src="https://img.shields.io/badge/Preset_Gallery-See_Every_Look-7928ca?style=for-the-badge" alt="See Every Preset" />
   </a>
 </p>
 
@@ -58,6 +58,8 @@ Track info groups selected fields into Song, Credits, Release and Playback secti
 ## Features
 
 - **Dozens of ready-made presets:** Choose from cards, artwork backgrounds, posters, compact strips, panel icons, and more.
+- **Scenes:** The spectrum as a city skyline, a record sliding out of its sleeve, a cassette that winds with the song, needle meters, a title that moves with the sound, and a station flap board.
+- **Locks:** Keep the parts you like, such as the cover, title or colours, while you try presets, Surprise me or daily looks.
 - **Many audio visualizers:** Waves, bars, particles, rings, and other styles react to system audio captured by [cava][cava].
 - **Visualizer only:** Choose the Visualizer only preset for transparent Neon Terrain, or select Arrangement → Visualizer only with any effect. Resize and position the widget on your desktop to complement your wallpaper.
 - **Live settings studio:** Preview changes as you customize layouts, colors, visualizers, progress bars, artwork, and motion.
@@ -70,13 +72,21 @@ Track info groups selected fields into Song, Credits, Release and Playback secti
 
 ## Gallery
 
-Real captures of the actual QML widget with sample playback. The gallery has [all 28 presets](docs/gallery.md).
+Real captures of the actual QML widget with sample playback. See [every preset in the gallery](docs/gallery.md).
 
 <details open>
   <summary><b>Cards</b></summary>
   <br/>
   <p align="center">
     <img src="docs/readme/sheet-cards.png" width="848" alt="Classic, Glass Classic, Cover Art, and Neon Night presets">
+  </p>
+</details>
+
+<details open>
+  <summary><b>Scenes</b></summary>
+  <br/>
+  <p align="center">
+    <img src="docs/readme/sheet-scenes.png" width="848" alt="Skyline, Big type, Tape, Flap board, Sleeve, and Needles presets">
   </p>
 </details>
 
@@ -108,7 +118,7 @@ Real captures of the actual QML widget with sample playback. The gallery has [al
   <summary><b>Orbits & Lyrics</b></summary>
   <br/>
   <p align="center">
-    <img src="docs/readme/sheet-orbits.png" width="848" alt="Orbit, Halo, Sunburst, and Lyrics only presets">
+    <img src="docs/readme/sheet-orbits.png" width="848" alt="Orbit, Halo, Sunburst, Dot Halo, Circular Spectrum, and Lyrics only presets">
   </p>
 </details>
 
@@ -116,7 +126,7 @@ Real captures of the actual QML widget with sample playback. The gallery has [al
   <summary><b>Slim & Minimal</b></summary>
   <br/>
   <p align="center">
-    <img src="docs/readme/sheet-minimal.png" width="848" alt="Slim Strip, Mirrored Minimal, Compact, and Silk Ribbon presets">
+    <img src="docs/readme/sheet-minimal.png" width="848" alt="Slim Strip, Mirrored Minimal, Compact, Silk Ribbon, and Visualizer only presets">
   </p>
 </details>
 

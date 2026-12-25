@@ -375,7 +375,7 @@ the widget still has its own System accent, cover accent and custom colours.
 In either interface, open **My presets** and use **Copy as JSON** (HTML calls it
 **Copy current as JSON**). In the other interface, choose **Import JSON** and
 paste it. In QML, select the imported tile, then click **Apply** or **OK**.
-Disable **Keep my colours** when you want to import the look's colours too.
+Unlock **Colours** above the presets when you want to import the look's colours too.
 The separate **Copy config** button is not the preset exchange format.
 
 `studio/PresetCodec.js` is shared by both interfaces through the asset build.
@@ -396,14 +396,15 @@ uses the actual HTML defaults and widget `main.xml`, without needing a browser.
 `docs/readme/`, using `tools/capture_gallery.py` and `docs/readme/Capture.qml.in`.
 It requires Python 3 and Qt 6 qmltestrunner from the development shell.
 Every preset is still rendered and validated on its own, but the published images
-are seven *sheets*: four presets laid out side by side on one shared wallpaper and
+are *sheets*: a few presets laid out side by side on one shared wallpaper and
 grabbed as a single 2× capture, so nothing is rescaled or pasted together later.
 `SHEETS` in `tools/capture_gallery.py` defines the groups — the run fails if a
 preset is missing from them or listed twice, so adding a preset to `Schema.js`
 forces a decision about where it belongs. The script also regenerates
 [gallery.md](gallery.md) from the preset names and notes; edit the generator, not
 that page. Only `classic`, `liquid` and the studio stay as single captures for the
-README. The full-resolution package icon supplies the sample cover. `captures.json`
+README. The covers are the three sample albums in
+`package/contents/ui/studio/covers/`, which the browser studio plays too. `captures.json`
 records the renderer and pixel dimensions. Files are published only after all
 captures pass, and stale per-preset PNGs are removed.
 The default software backend works headlessly. For GPU effects on a desktop use
