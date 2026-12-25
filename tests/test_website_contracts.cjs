@@ -224,6 +224,11 @@ const startup = source.split('\n').map(line => line.trim());
 assert(startup.lastIndexOf('loadProjectRelease();') > startup.lastIndexOf('renderHero();'), 'release check runs after the first render');
 assert.equal(startup.filter(line => line === 'loadProjectRelease();').length, 1);
 
+vm.runInContext(`
+  for (const [hide, status, hidden] of [[false, 'paused', false], [true, 'paused', true], [true, 'demo', false]])
+    assert.equal(widgetHTML({...DEFAULTS, hideWhenPaused:hide}, status).includes('Hidden while paused'), hidden, 'hide when paused: ' + status);
+`, context);
+
 // Every scene paints from the shared SceneDraw module, playing, paused and idle.
 vm.runInContext(`
   const scenic = new Proxy(canvas, {get: (target, key) => key === 'measureText' ? text => ({width: text.length * 60}) : target[key]});

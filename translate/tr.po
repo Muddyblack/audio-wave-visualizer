@@ -2304,6 +2304,16 @@ msgstr "Düz çizgi yerine yavaş ve hafif bir hareket oluşturur."
 msgid "When paused"
 msgstr "Duraklatıldığında"
 
+msgid "Hide the widget"
+msgstr "Widget'ı gizle"
+
+msgid ""
+"Hides everything until music plays again. It stays while your pointer is on "
+"it."
+msgstr ""
+"Müzik yeniden çalana kadar her şeyi gizler. İşaretçi üzerindeyken görünür "
+"kalır."
+
 msgid "Dim the widget"
 msgstr "Bileşeni Karart"
 

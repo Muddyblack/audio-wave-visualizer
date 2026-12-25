@@ -27,6 +27,7 @@ var values = {
   "inputMethod": "auto",
   "showMpris": true,
   "alwaysVisible": false,
+  "hideWhenPaused": false,
   "useSystemAccent": true,
   "customColor": "#a855f7",
   "lineWidth": 1.8,

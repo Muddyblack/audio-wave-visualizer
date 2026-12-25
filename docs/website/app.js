@@ -151,6 +151,8 @@ function widgetHTML(s, status, opt = {}) {
   const base = `--W:${W}px;--H:${H}px;--r:${radius}px;`;
   if (status === 'idle' && !s.alwaysVisible)
     return `<div class="w" style="${base}${pill ? 'width:120px' : ''}"><div class="ghostw">${pill ? 'Hidden' : 'Hidden while nothing plays<br>(“Keep visible” is off)'}</div></div>`;
+  if (d.hasPlayer && !d.playing && s.hideWhenPaused)
+    return `<div class="w" style="${base}${pill ? 'width:120px' : ''}"><div class="ghostw">${pill ? 'Hidden' : 'Hidden while paused'}</div></div>`;
 
   let title = d.t.title, artist = d.t.artist, tcls = '', acls = '';
   if (status === 'long') ({ title, artist } = LONG);

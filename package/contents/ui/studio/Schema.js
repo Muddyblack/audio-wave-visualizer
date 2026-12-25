@@ -432,6 +432,7 @@ var SECTIONS = [
         { k: "idleAmbient", type: "switch", label: noop("Ambient idle wave"), desc: noop("A slow, quiet movement instead of a flat line."), when: function (s) { return s.alwaysVisible; } }
     ]),
     tab("behavior", noop("When paused"), [
+        { k: "hideWhenPaused", type: "switch", label: noop("Hide the widget"), desc: noop("Hides everything until music plays again. It stays while your pointer is on it.") },
         { k: "dimWhenPaused", type: "switch", label: noop("Dim the widget") },
         { k: "fadeVizWhenPaused", type: "switch", label: noop("Fade the visualizer") }
     ]),
@@ -666,7 +667,7 @@ function keepLocked(next, current) {
 // parts kept.
 function applyPreset(defaults, current, settings) {
     var next = keepLocked(Object.assign(copy(defaults), settings), current);
-    PLACEMENT_KEYS.concat(PREFERENCE_KEYS, ARTWORK_KEYS, ["panelAppearance", "popupAppearance", "customVisualizers", "customProgressBars", "customButtonStyles", "userPresets", "favoritePresets", "autoDailyLook", "dailyLookApplied"]).forEach(function (k) { if (current[k] !== undefined) next[k] = current[k]; });
+    PLACEMENT_KEYS.concat(PREFERENCE_KEYS, ARTWORK_KEYS, ["panelAppearance", "popupAppearance", "customVisualizers", "customProgressBars", "customButtonStyles", "userPresets", "favoritePresets", "autoDailyLook", "dailyLookApplied", "hideWhenPaused"]).forEach(function (k) { if (current[k] !== undefined) next[k] = current[k]; });
     return next;
 }
 
@@ -689,7 +690,7 @@ function same(a, b) {
 function changedKeys(defaults, current) {
     var out = {};
     for (var key in current) {
-        if (key === "panelAppearance" || key === "popupAppearance" || key === "autoDailyLook" || key === "dailyLookApplied" || key === "favoritePresets" || key === "userPresets" || key === "customVisualizers" || key === "customProgressBars" || key === "customButtonStyles" || PLACEMENT_KEYS.indexOf(key) !== -1 || PREFERENCE_KEYS.indexOf(key) !== -1 || ARTWORK_KEYS.indexOf(key) !== -1 || defaults[key] === undefined)
+        if (key === "panelAppearance" || key === "popupAppearance" || key === "autoDailyLook" || key === "hideWhenPaused" || key === "dailyLookApplied" || key === "favoritePresets" || key === "userPresets" || key === "customVisualizers" || key === "customProgressBars" || key === "customButtonStyles" || PLACEMENT_KEYS.indexOf(key) !== -1 || PREFERENCE_KEYS.indexOf(key) !== -1 || ARTWORK_KEYS.indexOf(key) !== -1 || defaults[key] === undefined)
             continue;
         if (!same(current[key], defaults[key]))
             out[key] = current[key];
@@ -700,7 +701,7 @@ function changedKeys(defaults, current) {
 function matchesPreset(defaults, current, p) {
     var target = applyPreset(defaults, current, p.s);
     for (var key in defaults) {
-        if (key === "panelAppearance" || key === "popupAppearance" || key === "autoDailyLook" || key === "dailyLookApplied" || key === "favoritePresets" || key === "userPresets" || key === "customVisualizers" || key === "customProgressBars" || key === "customButtonStyles" || PLACEMENT_KEYS.indexOf(key) !== -1)
+        if (key === "panelAppearance" || key === "popupAppearance" || key === "autoDailyLook" || key === "hideWhenPaused" || key === "dailyLookApplied" || key === "favoritePresets" || key === "userPresets" || key === "customVisualizers" || key === "customProgressBars" || key === "customButtonStyles" || PLACEMENT_KEYS.indexOf(key) !== -1)
             continue;
         if (current[key] !== undefined && !same(current[key], target[key]))
             return false;

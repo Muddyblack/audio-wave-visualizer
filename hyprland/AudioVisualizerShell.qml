@@ -172,7 +172,15 @@ ShellRoot {
         configuration: root.configuration
         onApply: next => root.saveSettings(Configuration.overrides(root.baseline, next))
     }
-    readonly property bool shouldShow: !I18n.loading && (!!player || configuration.alwaysVisible)
+    // Several screens can show the widget; the pointer is on one at a time.
+    property bool cardHovered: false
+    readonly property bool shouldShow: !I18n.loading && playbackVisibility.shown
+    readonly property Shared.PlaybackVisibility playbackVisibility: Shared.PlaybackVisibility {
+        configuration: root.configuration
+        hasPlayer: !!root.player
+        isPlaying: root.player?.isPlaying ?? false
+        held: root.cardHovered
+    }
     readonly property var selectedScreens: Configuration.screens(Quickshell.screens, configuration.monitor)
     readonly property var widgetRectangles: selectedScreens.map(screen => widgetGeometry(screen))
 
@@ -319,6 +327,8 @@ ShellRoot {
                 id: view
                 // Window visibility does not propagate to QQuickItem.visible.
                 visible: panel.visible
+                shouldShow: root.shouldShow
+                onCardHoveredChanged: root.cardHovered = cardHovered
                 backdropSource: backdrop.item
                 anchors.fill: parent
                 configuration: root.configuration

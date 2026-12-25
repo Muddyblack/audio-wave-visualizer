@@ -2313,6 +2313,16 @@ msgstr "Eine langsame, ruhige Bewegung statt einer flachen Linie."
 msgid "When paused"
 msgstr "Bei Pause"
 
+msgid "Hide the widget"
+msgstr "Widget ausblenden"
+
+msgid ""
+"Hides everything until music plays again. It stays while your pointer is on "
+"it."
+msgstr ""
+"Blendet alles aus, bis wieder Musik läuft. Es bleibt sichtbar, solange der "
+"Mauszeiger darauf ist."
+
 msgid "Dim the widget"
 msgstr "Widget abdunkeln"
 

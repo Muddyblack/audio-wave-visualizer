@@ -171,6 +171,7 @@ Item {
         anchors.fill: parent
         presentation: root.isIconOnly && (!root.expandOnHover || !root.isHovered) ? "pillicon" : "pill"
         configuration: root.configuration
+        keepShown: popup.visible
         onPopupRequested: popup.visible = !popup.visible
     }
 
@@ -199,6 +200,7 @@ Item {
             visible: popup.visible
             anchors.fill: parent
             configuration: root.popupConfiguration
+            shouldShow: pill.shouldShow
         }
     }
 }

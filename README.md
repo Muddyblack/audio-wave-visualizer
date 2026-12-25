@@ -59,6 +59,7 @@ Track info groups selected fields into Song, Credits, Release and Playback secti
 
 - **Dozens of ready-made presets:** Choose from cards, artwork backgrounds, posters, compact strips, panel icons, and more.
 - **Scenes:** The spectrum as a city skyline, a record sliding out of its sleeve, a cassette that winds with the song, needle meters, a title that moves with the sound, and a station flap board.
+- **Hide when paused:** Let the widget disappear while music is paused and come back when it plays.
 - **Locks:** Keep the parts you like, such as the cover, title or colours, while you try presets, Surprise me or daily looks.
 - **Many audio visualizers:** Waves, bars, particles, rings, and other styles react to system audio captured by [cava][cava].
 - **Visualizer only:** Choose the Visualizer only preset for transparent Neon Terrain, or select Arrangement → Visualizer only with any effect. Resize and position the widget on your desktop to complement your wallpaper.

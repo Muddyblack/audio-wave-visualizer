@@ -2328,6 +2328,16 @@ msgstr "Un mouvement lent et discret au lieu d’une ligne plate."
 msgid "When paused"
 msgstr "En pause"
 
+msgid "Hide the widget"
+msgstr "Masquer le widget"
+
+msgid ""
+"Hides everything until music plays again. It stays while your pointer is on "
+"it."
+msgstr ""
+"Masque tout jusqu’à la reprise de la musique. Il reste affiché tant que le "
+"pointeur est dessus."
+
 msgid "Dim the widget"
 msgstr "Assombrir le composant"
 

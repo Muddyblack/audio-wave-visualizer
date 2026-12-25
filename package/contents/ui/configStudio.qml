@@ -80,6 +80,8 @@ Kirigami.Page {
     property bool cfg_showMprisDefault
     property bool cfg_alwaysVisible
     property bool cfg_alwaysVisibleDefault
+    property bool cfg_hideWhenPaused
+    property bool cfg_hideWhenPausedDefault
     property bool cfg_useSystemAccent
     property bool cfg_useSystemAccentDefault
     property string cfg_customColor

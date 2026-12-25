@@ -3,7 +3,7 @@
 // Marks these errors for Messages.sh. The studio translates them; the browser,
 // which loads this file on its own, shows the English.
 function noop(text) { return text; }
-var excluded = ['appleTrackInfo', 'onlineTrackInfo', 'panelAppearance', 'popupAppearance', 'customProgressBar', 'customProgressBars', 'customVisualizer', 'customVisualizers', 'customButtons', 'customButtonStyles', 'userPresets', 'favoritePresets', 'autoDailyLook', 'dailyLookApplied', 'lockedParts', 'monitor', 'verticalPosition', 'desktopLayer',
+var excluded = ['appleTrackInfo', 'onlineTrackInfo', 'panelAppearance', 'popupAppearance', 'customProgressBar', 'customProgressBars', 'customVisualizer', 'customVisualizers', 'customButtons', 'customButtonStyles', 'userPresets', 'favoritePresets', 'autoDailyLook', 'dailyLookApplied', 'hideWhenPaused', 'lockedParts', 'monitor', 'verticalPosition', 'desktopLayer',
                 'pauseWhenCovered', 'hAnchor', 'widgetWidth', 'widgetHeight', 'dockMode', 'dockMargin', 'barHeight', 'widthExpansion', 'dockPosition', 'panelDisplayMode', 'panelOrientation', 'panelCardSizing', 'panelCardScale'];
 function object(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);

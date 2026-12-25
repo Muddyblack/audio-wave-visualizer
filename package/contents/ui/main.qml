@@ -43,7 +43,15 @@ PlasmoidItem {
             }
         }
     }
-    readonly property bool shouldShow: !!playerSelection.player || plasmoid.configuration.alwaysVisible
+    property bool cardHovered: false
+    readonly property bool shouldShow: playbackVisibility.shown
+    PlaybackVisibility {
+        id: playbackVisibility
+        configuration: plasmoid.configuration
+        hasPlayer: !!playerSelection.player
+        isPlaying: playerSelection.player?.playbackStatus === Mpris.PlaybackStatus.Playing
+        held: root.cardHovered || cardPopup.visible
+    }
     Layout.minimumWidth: shouldShow ? (inPanel ? (panelPlacement.vertical ? 30 : panelPlacement.preferredSize[0]) : Math.min(160, LayoutSizes.size(plasmoid.configuration)[0])) : 0
     Layout.minimumHeight: shouldShow ? (inPanel ? (panelPlacement.vertical ? panelPlacement.preferredSize[1] : 30) : Math.min(64, LayoutSizes.size(plasmoid.configuration)[1])) : 0
     Layout.preferredWidth: shouldShow ? (inPanel ? panelPlacement.preferredSize[0] : LayoutSizes.size(plasmoid.configuration)[0]) : 0
@@ -191,6 +199,7 @@ PlasmoidItem {
                 anchors.margins: parent.cardMargin
                 surfaceEffectMargin: parent.cardMargin
                 configuration: root.popupConfiguration
+                shouldShow: root.shouldShow
                 positionUnitsPerSecond: 1000000
                 visualizer: vis
                 player: playerSelection.player
@@ -265,6 +274,7 @@ PlasmoidItem {
             renderScale: fullFrame.fitScale
             anchors.fill: parent
             configuration: fullFrame.cardConfiguration
+            shouldShow: root.shouldShow
             positionUnitsPerSecond: 1000000
             visualizer: vis
             player: playerSelection.player
@@ -277,8 +287,11 @@ PlasmoidItem {
             defaultFontFamily: Kirigami.Theme.defaultFont.family
             // Use the same borderless card popup for both panel forms.
             onPopupRequested: root.toggleCardPopup(fullFrame)
-            onCardHoveredChanged: if (root.inPanel && view.panelForm)
-                popupState.hover(fullFrame, cardHovered)
+            onCardHoveredChanged: {
+                root.cardHovered = cardHovered;
+                if (root.inPanel && view.panelForm)
+                    popupState.hover(fullFrame, cardHovered);
+            }
             DetailsPopup {
                 view: parent
             }

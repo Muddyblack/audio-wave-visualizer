@@ -341,6 +341,21 @@ TestCase {
         verify(!Schema.exportPreset("x", studio.draft, defaults).includes("lockedParts"));
     }
 
+    function test_hideWhenPausedIsNotPartOfALook() {
+        const current = Object.assign({}, defaults, {
+            hideWhenPaused: true
+        });
+        const look = Schema.PRESETS.find(p => p.id === "arcade");
+        const next = Schema.applyPreset(defaults, current, look.s);
+        verify(next.hideWhenPaused);
+        verify(Schema.matchesPreset(defaults, next, look));
+        compare(Schema.changedKeys(defaults, next).hideWhenPaused, undefined);
+        verify(!Schema.exportPreset("x", next, defaults).includes("hideWhenPaused"));
+        compare(Schema.restoreDefaults(defaults, next).hideWhenPaused, false);
+        for (let i = 0; i < 5; i++)
+            verify(Schema.surprise(defaults, current).hideWhenPaused);
+    }
+
     function test_partLockOnItsTab() {
         studio.currentTabIndex = tabIndex("art");
         const lock = findChild(studio, "partLockSwitch");

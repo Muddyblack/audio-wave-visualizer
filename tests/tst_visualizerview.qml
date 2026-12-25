@@ -130,6 +130,63 @@ TestCase {
             onPressed: menuRequests++
         }
     }
+    function test_hideWhenPaused() {
+        subject.isPlaying = true;
+        verify(subject.shouldShow);
+        subject.isPlaying = false;
+        wait(1700);
+        verify(subject.shouldShow, "A paused widget stays by default");
+        subject.configuration = Object.assign({}, defaults, {
+            hideWhenPaused: true
+        });
+        verify(!subject.shouldShow, "Already paused: hidden at once");
+        verify(!findChild(subject, "volumeWheel").enabled);
+        subject.isPlaying = true;
+        verify(subject.shouldShow, "Playing brings it back at once");
+        subject.isPlaying = false;
+        wait(300);
+        verify(subject.shouldShow, "A short gap between tracks does not blink");
+        subject.isPlaying = true;
+        wait(1700);
+        verify(subject.shouldShow);
+        subject.isPlaying = false;
+        tryCompare(subject, "shouldShow", false, 3000);
+        // An open popup keeps it, but does not bring a hidden one back.
+        subject.keepShown = true;
+        verify(!subject.shouldShow);
+        subject.isPlaying = true;
+        subject.isPlaying = false;
+        wait(1700);
+        verify(subject.shouldShow);
+        subject.keepShown = false;
+        tryCompare(subject, "shouldShow", false, 3000);
+        // Without a player "Keep visible" decides, as before.
+        subject.player = null;
+        verify(!subject.shouldShow);
+        subject.configuration = Object.assign({}, defaults, {
+            hideWhenPaused: true,
+            alwaysVisible: true
+        });
+        verify(subject.shouldShow);
+    }
+    function test_pointerKeepsPausedWidget() {
+        subject.configuration = Object.assign({}, defaults, {
+            hideWhenPaused: true
+        });
+        subject.isPlaying = true;
+        mouseMove(subject, 40, 40);
+        tryCompare(subject, "cardHovered", true);
+        subject.isPlaying = false;
+        wait(1700);
+        verify(subject.shouldShow, "Its play button stays within reach");
+        mouseMove(testCase, testCase.width - 1, testCase.height - 1);
+        tryCompare(subject, "cardHovered", false);
+        tryCompare(subject, "shouldShow", false, 3000);
+        mouseMove(subject, 40, 40);
+        tryCompare(subject, "cardHovered", true);
+        verify(!subject.shouldShow, "Hovering the empty spot does not reveal it");
+        verify(!subject.detailsVisible);
+    }
     function test_pillScrollsOnlyOverflowingText() {
         backend.frameTimeMs = 0;
         subject.presentation = "pill";
