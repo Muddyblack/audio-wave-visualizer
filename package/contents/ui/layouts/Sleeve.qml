@@ -52,20 +52,26 @@ Scene {
                         SceneDraw.record(ctx, width);
                     }
                 }
+                Rectangle {
+                    anchors.fill: label
+                    radius: width / 2
+                    color: root.colorAt(0)
+                }
                 CrispCanvas {
+                    id: label
                     objectName: "recordLabel"
                     anchors.centerIn: parent
                     width: Math.round(parent.width * 0.36)
                     height: width
                     rotation: root.angle
                     maxPixelScale: 3
-                    readonly property var look: [root.colorAt(0), root.view.coverColor1]
+                    readonly property color look: root.view.coverColor1
                     onLookChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.reset();
                         ctx.scale(pixelScale, pixelScale);
-                        SceneDraw.label(ctx, width, root.colorAt(0), root.view.coverColor1);
+                        SceneDraw.label(ctx, width, null, root.view.coverColor1);
                     }
                 }
             }

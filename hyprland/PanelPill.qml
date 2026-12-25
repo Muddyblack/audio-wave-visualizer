@@ -135,7 +135,7 @@ Item {
         id: backend
         configuration: audioConfig
         runtimeDirectory: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/audio-wave-quickshell"
-        active: !!root.player && (popup.visible || root.configuration.pillEq === "live" || root.configuration.pillEq === "wave")
+        active: !!root.player && pill.shouldShow && (popup.visible || root.configuration.pillEq === "live" || root.configuration.pillEq === "wave")
         stopWhenInactive: true
         commandSourceComponent: Component {
             CommandProcess {

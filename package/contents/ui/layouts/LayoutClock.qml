@@ -7,6 +7,6 @@ PlaybackClock {
     playing: view.isPlaying
     track: view.trackIdentity
     unitScale: view.positionUnitsPerSecond
-    active: view.visualizer.plasmoidVisible
+    active: visible && (view.visualizer.plasmoidVisible ?? true)
     updateInterval: 250
 }

@@ -37,23 +37,34 @@ Scene {
                     required property int index
                     readonly property var plan: city.plan[index] ?? SceneDraw.buildings(24, 40)[0]
                     readonly property real level: city.levels[index] ?? 0
+                    readonly property real windows: plan.floors * SceneDraw.FLOOR
                     readonly property color light: root.colorAt(city.plan.length > 1 ? index / (city.plan.length - 1) : 0)
                     x: plan.x
                     y: city.height - height + SceneDraw.sink(plan, level)
                     width: plan.width
                     height: plan.height + SceneDraw.ROOF
 
+                    // The light shines through windows cut out of the walls, so
+                    // a moving colour never repaints a canvas.
+                    Rectangle {
+                        x: 1
+                        width: parent.width - 2
+                        height: tower.windows
+                        anchors.bottom: parent.bottom
+                        color: tower.light
+                    }
                     CrispCanvas {
                         id: walls
+                        objectName: "towerWalls"
                         anchors.fill: parent
                         maxPixelScale: 2
-                        readonly property var look: [tower.plan, root.wall, tower.light]
+                        readonly property var look: [tower.plan, root.wall]
                         onLookChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.reset();
                             ctx.scale(pixelScale, pixelScale);
-                            SceneDraw.building(ctx, tower.plan, root.wall, tower.light, false);
+                            SceneDraw.building(ctx, tower.plan, root.wall, null, false);
                         }
                     }
                     // The same building with its lights on, uncovered from the
@@ -65,7 +76,15 @@ Scene {
                         anchors.bottom: parent.bottom
                         height: SceneDraw.litFloors(tower.plan, tower.level) * SceneDraw.FLOOR
                         clip: true
+                        Rectangle {
+                            x: 1
+                            width: parent.width - 2
+                            height: tower.windows
+                            anchors.bottom: parent.bottom
+                            color: tower.light
+                        }
                         CrispCanvas {
+                            objectName: "towerLights"
                             anchors.left: parent.left
                             anchors.bottom: parent.bottom
                             width: tower.width
@@ -77,7 +96,7 @@ Scene {
                                 const ctx = getContext("2d");
                                 ctx.reset();
                                 ctx.scale(pixelScale, pixelScale);
-                                SceneDraw.building(ctx, tower.plan, root.wall, tower.light, true);
+                                SceneDraw.building(ctx, tower.plan, root.wall, null, true);
                             }
                         }
                     }

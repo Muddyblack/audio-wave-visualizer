@@ -555,7 +555,7 @@ function stillLayer(st, key, cv, paint) {
   const full = [key, cv.w, cv.h, cv.k].join();
   if (st.layerKey !== full) {
     st.layerKey = full;
-    st.layer = document.createElement('canvas');
+    st.layer ??= document.createElement('canvas');
     st.layer.width = Math.round(cv.w * cv.k); st.layer.height = Math.round(cv.h * cv.k);
     const ctx = st.layer.getContext('2d');
     ctx.scale(cv.k, cv.k);
@@ -609,7 +609,7 @@ function drawScene(e, t) {
       break;
     }
     case 'tape': {
-      const T = SceneDraw.TAPE, radii = SceneDraw.reels(d.hasPlayer ? P.pos / d.t.len : 0), first = d.t.pal.p1, second = colorAt(0);
+      const T = SceneDraw.TAPE, radii = SceneDraw.reels(d.hasPlayer ? P.pos / d.t.len : 0), first = d.t.pal.p1;
       ctx.fillStyle = '#160c10'; ctx.fillRect(T.hole.x - 4, T.hole.y - 4, T.hole.width + 8, T.hole.height + 8);
       ctx.save(); ctx.beginPath(); ctx.rect(T.hole.x - 4, T.hole.y - 4, T.hole.width + 8, T.hole.height + 8); ctx.clip();
       radii.forEach((radius, i) => {
@@ -623,7 +623,8 @@ function drawScene(e, t) {
       ctx.fillStyle = '#160c10cc'; ctx.strokeStyle = '#ffffff33'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.roundRect(158, 106, 84, 44, 4); ctx.fill(); ctx.stroke();
       ctx.restore();
-      ctx.drawImage(stillLayer(st, first + second, cv, layer => SceneDraw.cassette(layer, first, second)), 0, 0, w, h);
+      ctx.drawImage(stillLayer(st, first, cv, layer => SceneDraw.cassette(layer, first)), 0, 0, w, h);
+      SceneDraw.stripe(ctx, colorAt(0));
       break;
     }
     case 'needles': {

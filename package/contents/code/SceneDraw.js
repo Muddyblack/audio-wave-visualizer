@@ -73,10 +73,11 @@ function litFloors(building, level) {
 }
 
 // One building at the origin, `building.height + ROOF` tall: either its walls
-// with dark windows or, with `lit`, only the windows with the light on.
+// with dark windows or, with `lit`, only the windows with the light on. Without
+// a `light` the windows are cut out of the walls for a colour behind them.
 function building(ctx, b, wall, light, lit) {
-    const bottom = b.height + ROOF, w = b.width;
-    if (!lit) {
+    const bottom = b.height + ROOF, w = b.width, cut = light === null;
+    if (cut || !lit) {
         ctx.fillStyle = wall;
         ctx.fillRect(0, ROOF, w, b.height);
         if (b.roof === 1)
@@ -93,17 +94,22 @@ function building(ctx, b, wall, light, lit) {
         }
     }
     const cell = w / b.columns;
-    ctx.fillStyle = light;
+    if (cut)
+        ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = cut ? "#000000" : light;
     for (let floor = 0; floor < b.floors; floor++) {
         for (let column = 0; column < b.columns; column++) {
             const shade = random(b.seed * 97 + floor * 13 + column * 5);
             if (!lit && shade < .45)
                 continue;
-            ctx.globalAlpha = lit ? .55 + .45 * shade : .1;
+            // Lit windows lie over the dim ones, which a cut-out has to include.
+            const glow = .55 + .45 * shade, dim = shade < .45 ? 0 : .1;
+            ctx.globalAlpha = !lit ? .1 : cut ? glow + (1 - glow) * dim : glow;
             ctx.fillRect(column * cell + cell * .22, bottom - (floor + 1) * FLOOR + 1, cell * .56, 5);
         }
     }
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
 }
 
 // ── Sleeve ────────────────────────────────────────────────────────────────
@@ -135,13 +141,15 @@ function record(ctx, size) {
     ctx.globalAlpha = 1;
 }
 
-// The paper label, `size` across.
+// The paper label, `size` across. Without a `color` its disc is left out.
 function label(ctx, size, color, second) {
     const r = size / 2;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(r, r, r, 0, Math.PI * 2);
-    ctx.fill();
+    if (color !== null) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(r, r, r, 0, Math.PI * 2);
+        ctx.fill();
+    }
     ctx.fillStyle = second;
     ctx.beginPath();
     ctx.arc(r, r, r, Math.PI * .12, Math.PI * .88);
@@ -195,8 +203,26 @@ function filledRound(ctx, x, y, width, height, radius) {
     ctx.fill();
 }
 
-// Everything in front of the reels, with the window cut out.
-function cassette(ctx, first, second) {
+// The label's second stripe, up to the rounded window. It has the moving
+// colour, so it stays apart from the large picture around it.
+function stripe(ctx, color) {
+    const hole = TAPE.hole, r = hole.height / 2, y = hole.y + r;
+    const top = Math.asin((y - 98) / r), bottom = Math.asin((y - 110) / r);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(30, 98);
+    ctx.arc(hole.x + r, y, r, Math.PI + top, Math.PI + bottom, true);
+    ctx.lineTo(30, 110);
+    ctx.closePath();
+    ctx.moveTo(370, 98);
+    ctx.arc(hole.x + hole.width - r, y, r, -top, -bottom, false);
+    ctx.lineTo(370, 110);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// Everything else in front of the reels, with the window cut out.
+function cassette(ctx, first) {
     ctx.fillStyle = "#f0e3d2";
     filledRound(ctx, 0, 0, 400, 252, 16);
     ctx.strokeStyle = "#c9b49c";
@@ -227,8 +253,6 @@ function cassette(ctx, first, second) {
     ctx.stroke();
     ctx.fillStyle = first;
     ctx.fillRect(30, 86, 340, 12);
-    ctx.fillStyle = second;
-    ctx.fillRect(30, 98, 340, 12);
     ctx.fillStyle = mix(first, "#0b0709", .82);
     filledRound(ctx, 30, 110, 340, 72, 8);
     ctx.fillRect(30, 110, 340, 20);

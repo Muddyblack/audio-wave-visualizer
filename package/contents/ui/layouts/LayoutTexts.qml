@@ -53,7 +53,9 @@ Item {
     }
     FrameAnimation {
         id: marqueeClock
-        running: root.marquee
+        objectName: "marqueeClock"
+        // Also stops in a hidden widget: it ticks at the display rate.
+        running: root.marquee && root.titleShown && root.visible
     }
 
     // Frosted: the block sits on a glass panel, padded like a widget.
@@ -190,7 +192,7 @@ Item {
                 Layout.minimumWidth: 0
                 visible: root.titleShown
                 implicitHeight: title.implicitHeight
-                layer.enabled: root.marquee && !GpuDebug.noLayers && GraphicsInfo.api !== GraphicsInfo.Software
+                layer.enabled: root.marquee && root.titleShown && !GpuDebug.noLayers && GraphicsInfo.api !== GraphicsInfo.Software
                 // Texture at on-screen resolution (card fit scale x device ratio) and sampled 1:1,
                 // otherwise the host scaling the card stretches a design-size texture and blurs the glyphs.
                 layer.smooth: false

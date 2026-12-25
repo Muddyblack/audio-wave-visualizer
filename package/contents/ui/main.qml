@@ -292,6 +292,7 @@ PlasmoidItem {
                 if (root.inPanel && view.panelForm)
                     popupState.hover(fullFrame, cardHovered);
             }
+            Component.onDestruction: root.cardHovered = false
             DetailsPopup {
                 view: parent
             }

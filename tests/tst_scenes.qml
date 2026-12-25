@@ -65,6 +65,7 @@ TestCase {
         backend.stereoSamples = [];
         backend.backendFailed = false;
         subject.isPlaying = true;
+        subject.visible = true;
         samplePlayer.trackIndex = 0;
         samplePlayer.position = 91;
     }
@@ -78,6 +79,132 @@ TestCase {
             compare(subject.layoutMode, mode);
             verify(findChild(subject, "playArea").visible, mode + " keeps its buttons");
         }
+    }
+    function canvases(item, found) {
+        // The small wave inside the cassette is the regular visualizer.
+        if (item.canvasSize !== undefined && item.look !== undefined)
+            found.push(item);
+        for (const child of item.children)
+            canvases(child, found);
+        return found;
+    }
+    function test_movingColoursDoNotRepaint_data() {
+        const rows = [];
+        for (const mode of LayoutSizes.SCENES)
+            for (const reduced of [false, true])
+                rows.push({
+                    tag: mode + (reduced ? " reduced" : ""),
+                    mode: mode,
+                    reduced: reduced
+                });
+        return rows;
+    }
+    // Plasma once grew by gigabytes; a Canvas per building and frame is how
+    // that kind of load comes back.
+    function test_movingColoursDoNotRepaint(data) {
+        backend.frameTimeMs = 1000;
+        show(data.mode, {
+            vizColorMode: "rainbow",
+            hueReactive: true,
+            reducedMotion: data.reduced,
+            showTimes: false
+        });
+        wait(150);
+        let paints = 0;
+        const found = canvases(subject, []);
+        verify(found.every(canvas => canvas.visible));
+        const count = () => paints++;
+        for (const canvas of found)
+            canvas.paint.connect(count);
+        const color = String(findChild(subject, "sceneRoot").colorAt(0));
+        for (let frame = 0; frame < 58; frame++) {
+            backend.frameTimeMs += 34;
+            backend.high = frame % 2 ? 0.2 : 0.8;
+            wait(5);
+        }
+        wait(60);
+        for (const canvas of found)
+            canvas.paint.disconnect(count);
+        compare(String(findChild(subject, "sceneRoot").colorAt(0)) === color, data.reduced, "The colour itself still moves");
+        // Two seconds of music. The board's two canvases and the cassette's
+        // stripe take a new colour twice a second, everything else never.
+        const allowed = data.reduced ? 0 : data.mode === "flap" ? 10 : data.mode === "tape" ? 5 : 0;
+        verify(paints <= allowed, found.length + " canvases painted " + paints + " times");
+    }
+    function test_hiddenScenesStandStill_data() {
+        return LayoutSizes.SCENES.map(mode => ({
+                    tag: mode
+                }));
+    }
+    function test_hiddenScenesStandStill(data) {
+        show(data.tag, {
+            vizColorMode: "rainbow"
+        });
+        const scene = findChild(subject, "sceneRoot");
+        verify(scene.running);
+        // A closed panel popup keeps its card while the pill's audio goes on.
+        subject.visible = false;
+        verify(!scene.running);
+        const spy = createTemporaryObject(spyComponent, testCase, {
+            target: scene,
+            signalName: "advanced"
+        });
+        const colors = String(scene.colorStops), angle = scene.angle, angles = String(scene.angles);
+        for (let frame = 0; frame < 5; frame++) {
+            backend.frameTimeMs += 34;
+            backend.bars = backend.bars.map(value => (value + 90) % 1000);
+        }
+        compare(spy.count, 0);
+        compare(String(scene.colorStops), colors);
+        compare(scene.angle, angle);
+        compare(String(scene.angles), angles);
+        compare(scene.bars.length, 0);
+        if (scene.needles) {
+            verify(scene.settled, "No timer runs for needles nobody sees");
+        }
+        subject.visible = true;
+        verify(scene.running);
+        verify(scene.bars.length > 0);
+    }
+    function test_hiddenChangesShowUpLater() {
+        show("flap", {
+            showTimes: false
+        });
+        wait(100);
+        const text = findChild(subject, "flapText");
+        const spy = createTemporaryObject(spyComponent, testCase, {
+            target: text,
+            signalName: "paint"
+        });
+        subject.visible = false;
+        samplePlayer.trackIndex = 1;
+        wait(60);
+        compare(spy.count, 0, "Nothing paints while hidden");
+        subject.visible = true;
+        tryVerify(() => spy.count > 0);
+    }
+    function test_scrollingTitleStopsWhenUnseen() {
+        const player = samplePlayer.track;
+        samplePlayer.track = "A title that is long enough to scroll through its box";
+        show("skyline", {
+            marquee: true
+        });
+        const clock = () => findChild(subject, "marqueeClock");
+        verify(clock().running);
+        subject.visible = false;
+        verify(!clock().running);
+        subject.visible = true;
+        verify(clock().running);
+        show("bigtype", {
+            marquee: true
+        });
+        verify(!clock().running, "Big type draws the title itself");
+        samplePlayer.track = Qt.binding(() => samplePlayer.sampleTrack);
+        compare(samplePlayer.track, player);
+    }
+    Component {
+        id: spyComponent
+        SignalSpy {}
     }
     function test_backendMessageReplacesTheScene() {
         show("skyline");

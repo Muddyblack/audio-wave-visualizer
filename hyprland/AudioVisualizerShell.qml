@@ -172,14 +172,14 @@ ShellRoot {
         configuration: root.configuration
         onApply: next => root.saveSettings(Configuration.overrides(root.baseline, next))
     }
-    // Several screens can show the widget; the pointer is on one at a time.
-    property bool cardHovered: false
+    // Counted, because every screen has its own card and screens come and go.
+    property int hoveredCards: 0
     readonly property bool shouldShow: !I18n.loading && playbackVisibility.shown
     readonly property Shared.PlaybackVisibility playbackVisibility: Shared.PlaybackVisibility {
         configuration: root.configuration
         hasPlayer: !!root.player
         isPlaying: root.player?.isPlaying ?? false
-        held: root.cardHovered
+        held: root.hoveredCards > 0
     }
     readonly property var selectedScreens: Configuration.screens(Quickshell.screens, configuration.monitor)
     readonly property var widgetRectangles: selectedScreens.map(screen => widgetGeometry(screen))
@@ -245,6 +245,7 @@ ShellRoot {
         id: audioConfig
         property int visualizerType: root.configuration.visualizerType
         property bool reducedMotion: root.configuration.reducedMotion
+        property string layoutMode: root.configuration.layoutMode
         property int numBars: root.configuration.numBars
         property int framerate: root.configuration.framerate
         property int sensitivity: root.configuration.sensitivity
@@ -328,7 +329,15 @@ ShellRoot {
                 // Window visibility does not propagate to QQuickItem.visible.
                 visible: panel.visible
                 shouldShow: root.shouldShow
-                onCardHoveredChanged: root.cardHovered = cardHovered
+                property bool counted: false
+                function countHover(on) {
+                    if (on !== counted)
+                        root.hoveredCards += on ? 1 : -1;
+                    counted = on;
+                }
+                onCardHoveredChanged: countHover(cardHovered && panel.visible)
+                onVisibleChanged: countHover(cardHovered && panel.visible)
+                Component.onDestruction: countHover(false)
                 backdropSource: backdrop.item
                 anchors.fill: parent
                 configuration: root.configuration

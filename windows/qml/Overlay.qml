@@ -155,6 +155,7 @@ Item {
         id: audioConfig
         property int visualizerType: root.configuration.visualizerType
         property bool reducedMotion: root.configuration.reducedMotion
+        property string layoutMode: root.configuration.layoutMode
         property int numBars: root.configuration.numBars
         property int framerate: root.configuration.framerate
         property int sensitivity: root.configuration.sensitivity
@@ -174,6 +175,7 @@ Item {
         configuration: audioConfig
         runtimeDirectory: root.runtimeDirectory
         commandSourceComponent: nullCommandSource
+        active: view.shouldShow || root.settingsOpen
     }
 
     Shared.VisualizerView {

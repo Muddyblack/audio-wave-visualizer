@@ -57,7 +57,7 @@ Scene {
                     width: parent.width
                     height: parent.height - board.grid.height - board.grid.gapY
                     maxPixelScale: 2
-                    readonly property var look: [root.key, root.times, root.turns, board.grid, root.colorAt(0)]
+                    readonly property var look: [root.key, root.times, root.turns, board.grid, root.canvasStops]
                     onLookChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
@@ -67,7 +67,7 @@ Scene {
                                 const turn = root.turns[r * root.columns + c] ?? 0;
                                 return turn > 0 ? SceneDraw.FLAPS[(c * 7 + r * 11 + turn * 5) % SceneDraw.FLAPS.length] : char;
                             }));
-                        SceneDraw.flaps(ctx, board.grid, rows.concat([root.times]), ["#fff2dc", "#fff2dc", root.colorAt(0), root.colorAt(0)]);
+                        SceneDraw.flaps(ctx, board.grid, rows.concat([root.times]), ["#fff2dc", "#fff2dc", root.canvasColorAt(0), root.canvasColorAt(0)]);
                     }
                 }
                 CrispCanvas {
@@ -78,13 +78,13 @@ Scene {
                     maxPixelScale: 1.5
                     // Five steps: the row repaints only when one of them flips.
                     readonly property string steps: SceneDraw.bands(root.bars, root.barRange, root.columns).map(level => Math.round(level * 5)).join("")
-                    readonly property var look: [steps, board.grid, root.colorStops]
+                    readonly property var look: [steps, board.grid, root.canvasStops]
                     onLookChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.reset();
                         ctx.scale(pixelScale, pixelScale);
-                        SceneDraw.flapLevels(ctx, board.grid, Array.from(steps, step => Number(step) / 5), position => root.colorAt(position));
+                        SceneDraw.flapLevels(ctx, board.grid, Array.from(steps, step => Number(step) / 5), position => root.canvasColorAt(position));
                     }
                 }
             }

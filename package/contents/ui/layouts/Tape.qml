@@ -88,14 +88,32 @@ Scene {
             }
         }
         CrispCanvas {
+            objectName: "tapeShell"
             anchors.fill: parent
-            readonly property var look: [root.view.coverColor1, root.colorAt(0)]
+            maxPixelScale: 3
+            readonly property color look: root.view.coverColor1
             onLookChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
                 ctx.scale(pixelScale, pixelScale);
-                SceneDraw.cassette(ctx, root.view.coverColor1, root.colorAt(0));
+                SceneDraw.cassette(ctx, root.view.coverColor1);
+            }
+        }
+        CrispCanvas {
+            objectName: "tapeStripe"
+            y: 96
+            width: parent.width
+            height: 16
+            maxPixelScale: 3
+            readonly property color look: root.canvasColorAt(0)
+            onLookChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.scale(pixelScale, pixelScale);
+                ctx.translate(0, -y);
+                SceneDraw.stripe(ctx, look);
             }
         }
         Text {
