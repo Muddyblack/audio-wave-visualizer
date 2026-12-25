@@ -41,8 +41,9 @@ vec4 roundMirrorBars(vec2 p, float W, float H, int n, out float glow)
         vec2 lo = vec2(x, H * 0.5 - reach);
         vec2 hi = vec2(x + bw, H * 0.5 + reach);
         body = min(body, sdRoundBox(p, lo, hi, min(bw * 0.5, reach)));
-        glow += htmlBoxGlow(p, lo, hi);
     }
+    // From the nearest bar only: added up, the glow would fill the gaps.
+    glow = gaussSpan(max(body, 0.0), 1e4, htmlSigma());
     return paint(1.0, cover(body));
 }
 

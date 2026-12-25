@@ -158,7 +158,9 @@ TestCase {
             "new-12": 0.025,
             "new-12-glow": 0.025,
             "new-15": 0.025,
-            "new-15-glow": 0.055
+            "new-15-glow": 0.055,
+            // Two halo strokes against a smooth falloff (measured 0.0314).
+            "new-22-glow": 0.035
         };
         const rows = [];
         const add = (tag, style, glow, palette, down) => rows.push({
