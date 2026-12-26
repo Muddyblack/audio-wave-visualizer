@@ -1,2 +1,2 @@
 // Generated from package/metadata.json by tools/sync_studio_assets.py.
-var current = "3.1.9";
+var current = "3.2.0";
