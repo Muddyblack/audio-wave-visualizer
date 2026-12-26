@@ -10,7 +10,7 @@
 <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
 
 <path fill="url(#haze)" d="M0 0h1600v1000H0z"/>
-<circle cx="1130" cy="260" r="38" fill="#83e1cc" opacity=".7"/>
+<circle cx="800" cy="205" r="18" fill="#83e1cc" opacity=".7"/>
 <path d="M0 580C130 565 220 470 330 491S520 589 715 566 962 479 1160 515 1438 576 1600 459V1000H0Z" fill="#102d3b" opacity=".85"/>
 <path d="M0 650C206 602 407 677 584 620S923 583 1100 608 1455 640 1600 591V1000H0Z" fill="url(#water)"/>
 <ellipse cx="1060" cy="738" rx="410" ry="170" fill="url(#reflection)"/>

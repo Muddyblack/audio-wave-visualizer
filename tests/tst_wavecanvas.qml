@@ -114,7 +114,50 @@ TestCase {
                 tag: "style-" + style,
                 style: style
             });
+        rows.push({
+            tag: "style-22",
+            style: 22
+        });
         return rows;
+    }
+
+    // Style 2 keeps its historic dots; 22 stays inside its bar at any level.
+    function test_roundMirrorBarsStayThinWhenQuiet() {
+        subject.width = 120;
+        subject.height = 60;
+        // Black on the white test window.
+        subject.waveColor = "#000000";
+        subject.glowWave = false;
+        subject.numBars = 6;
+        subject.hasAudio = true;
+        subject.bars = [30, 30, 30, 30, 30, 30];
+        const rowsLit = style => {
+            subject.visualizerType = style;
+            wait(60);
+            const image = rendered();
+            let lit = 0;
+            for (let y = 0; y < 60; y++) {
+                // Middle of the third bar.
+                if (image.red(50, y) < 200)
+                    lit++;
+            }
+            return lit;
+        };
+        verify(rowsLit(22) <= 5, "A quiet round bar is a thin line");
+        verify(rowsLit(2) > 12, "Mirror Bars keep the look people already use");
+    }
+
+    function test_mirrorVariantIgnoresUnusedMotionInputs() {
+        subject.visualizerType = 22;
+        subject.hasAudio = true;
+        rendered();
+        wait(50);
+        paints.clear();
+        subject.visualFrameTime = 3000;
+        subject.bass = .7;
+        subject.high = .9;
+        wait(80);
+        compare(paints.count, 0);
     }
 
     function test_appearanceChanges(row) {

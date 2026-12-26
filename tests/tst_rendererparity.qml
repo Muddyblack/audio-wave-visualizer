@@ -158,7 +158,9 @@ TestCase {
             "new-12": 0.025,
             "new-12-glow": 0.025,
             "new-15": 0.025,
-            "new-15-glow": 0.055
+            "new-15-glow": 0.055,
+            // Two halo strokes against a smooth falloff (measured 0.0314).
+            "new-22-glow": 0.035
         };
         const rows = [];
         const add = (tag, style, glow, palette, down) => rows.push({
@@ -174,6 +176,8 @@ TestCase {
             add("new-" + style + "-glow", style, true, false, false);
             add("new-" + style + "-palette", style, false, true, false);
         }
+        add("new-22", 22, false, false, false);
+        add("new-22-glow", 22, true, false, false);
         for (const style of [6, 7, 8])
             add("new-" + style + "-down", style, false, true, true);
         return rows;

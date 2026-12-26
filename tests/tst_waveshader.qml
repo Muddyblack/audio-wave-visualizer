@@ -163,7 +163,7 @@ TestCase {
     }
     function test_shaderFamilies_data() {
         const rows = [];
-        for (let style = 0; style < 22; style++) {
+        for (let style = 0; style < 23; style++) {
             const family = style === 16 ? "viz_terrain" : style === 17 ? "viz_tunnel" : style === 18 ? "viz_fluid" : style === 19 || style === 20 ? "viz_scope" : style < 6 ? "visualizer" : style === 11 || style === 13 ? "viz_radial" : style === 14 ? "viz_sparkles" : style === 21 ? "viz_particles" : style === 15 ? "viz_ribbon" : "viz_linear";
             rows.push({
                 tag: "style-" + style,

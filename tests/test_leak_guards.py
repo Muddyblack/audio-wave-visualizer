@@ -11,6 +11,11 @@ way out; add a justified entry to ALLOW rather than weakening the rule.
 2. Always-on clocks: a repeating Timer must not be `running: true` or have an
    `interval` below 16 ms; it must be gated on visibility / activity.
 3. Unbounded caches: module-level JS maps that are only ever written to.
+4. Per-frame clocks: a FrameAnimation must be gated on `visible`; it ticks at
+   the display rate even while its item is hidden.
+5. Per-frame uploads: a scene Canvas must not repaint for `colorAt()` or
+   `colorStops`, which move with every audio frame; use canvasColorAt() or an
+   item behind a cut-out.
 """
 
 import re
@@ -59,6 +64,16 @@ for folder in FOLDERS:
             interval = re.search(r"interval:\s*(\d+)\s*(\n|$)", body)
             if interval and int(interval.group(1)) < 16:
                 report(path, "fastTimer", f"{interval.group(1)} ms repeating Timer")
+        for body in blocks(text, "FrameAnimation"):
+            if not re.search(r"running:.*\bvisible\b", body):
+                report(path, "hiddenFrameClock", "FrameAnimation ignores visibility")
+        for body in (
+            blocks(text, "CrispCanvas") if path.parent.name == "layouts" else ()
+        ):
+            if re.search(r"\b(root|scene)\.(colorAt\(|colorStops\b)", body):
+                report(
+                    path, "movingColour", "Canvas repaints for a per-frame scene colour"
+                )
 
 for path in sorted((REPO / "package/contents/code").glob("*.js")):
     text = path.read_text()

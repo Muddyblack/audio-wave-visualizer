@@ -29,10 +29,15 @@ Item {
     function getContext(kind) {
         return painter.getContext(kind);
     }
+    // A hidden canvas does not paint; it catches up once when shown again.
+    property bool _stale: false
     function requestPaint() {
+        _stale = !visible;
         if (visible)
             painter.requestPaint();
     }
+    onVisibleChanged: if (visible && _stale)
+        requestPaint()
 
     // Give the actual Canvas display-sized dimensions, then fit it back into
     // design units. This avoids Qt's deprecated virtual-canvas window handling.

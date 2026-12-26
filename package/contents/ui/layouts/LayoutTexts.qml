@@ -34,6 +34,8 @@ Item {
     property int sourceSize: 7
     // Strip's height holds two lines: the title and either the source or the artist.
     property bool twoLines: false
+    // Big type sets the title itself and keeps the lines below it.
+    property bool titleShown: true
     // Orbit always centres its texts.
     property int alignmentOverride: -1
     readonly property var cfg: view.configuration
@@ -51,7 +53,9 @@ Item {
     }
     FrameAnimation {
         id: marqueeClock
-        running: root.marquee
+        objectName: "marqueeClock"
+        // Also stops in a hidden widget: it ticks at the display rate.
+        running: root.marquee && root.titleShown && root.visible
     }
 
     // Frosted: the block sits on a glass panel, padded like a widget.
@@ -109,6 +113,8 @@ Item {
                 id: sourceRow
                 objectName: "sourceRow"
                 visible: ((root.cfg.showSource ?? false) || (root.cfg.showPlayerSwitch ?? false)) && root.view.hasPlayer
+                // Only as wide as its content, so it follows the alignment.
+                Layout.fillWidth: false
                 Layout.alignment: root.layoutAlignment
                 Layout.bottomMargin: 3
                 Layout.maximumWidth: root.width
@@ -184,8 +190,9 @@ Item {
                 objectName: "titleViewport"
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                visible: root.titleShown
                 implicitHeight: title.implicitHeight
-                layer.enabled: root.marquee && !GpuDebug.noLayers && GraphicsInfo.api !== GraphicsInfo.Software
+                layer.enabled: root.marquee && root.titleShown && !GpuDebug.noLayers && GraphicsInfo.api !== GraphicsInfo.Software
                 // Texture at on-screen resolution (card fit scale x device ratio) and sampled 1:1,
                 // otherwise the host scaling the card stretches a design-size texture and blurs the glyphs.
                 layer.smooth: false

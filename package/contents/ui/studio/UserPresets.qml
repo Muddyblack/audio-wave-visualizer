@@ -48,7 +48,7 @@ Column {
                 studio: saved.studio
                 name: look.name
                 backdrop: "breeze"
-                settings: Schema.applyPreset(saved.studio.defaults, {}, lookSettings, false)
+                settings: Schema.applyPreset(saved.studio.defaults, {}, lookSettings)
                 active: Schema.matchesPreset(saved.studio.defaults, saved.studio.draft, {
                     s: lookSettings
                 })

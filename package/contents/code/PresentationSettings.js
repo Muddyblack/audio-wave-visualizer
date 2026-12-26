@@ -4,9 +4,9 @@
 // libraries and placement remain shared with the widget.
 var sharedKeys = ["appleTrackInfo", "onlineTrackInfo", "artYouTubeThumbnail", "panelAppearance", "popupAppearance", "inputSource", "inputMethod",
     "sensitivity", "noiseReduction", "lowCutoff", "highCutoff", "frequencyScale",
-    "bassWeight", "trebleWeight", "silenceDecay", "framerate", "alwaysVisible",
+    "bassWeight", "trebleWeight", "silenceDecay", "framerate", "alwaysVisible", "hideWhenPaused",
     "gpuDebug", "language", "followSystemFont", "reducedMotion", "batterySaver", "simpleRender", "autoPillInPanel", "panelDisplayMode", "panelOrientation", "panelCardSizing", "panelCardScale",
-    "autoDailyLook", "dailyLookApplied", "favoritePresets", "userPresets",
+    "autoDailyLook", "dailyLookApplied", "lockedParts", "favoritePresets", "userPresets",
     "customVisualizers", "customProgressBars", "customButtonStyles", "lyricsOffset",
     "monitor", "verticalPosition", "desktopLayer", "pauseWhenCovered", "hAnchor",
     "widgetWidth", "widgetHeight", "dockMode", "dockMargin", "barHeight",

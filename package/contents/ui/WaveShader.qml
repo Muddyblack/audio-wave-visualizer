@@ -42,8 +42,11 @@ Item {
     property var particles: []
     property var ripples: []
     property bool edgeFade: false
-    readonly property real _timeSeconds: !reducedMotion && (visualizerType === 9 || visualizerType === 10 || visualizerType === 11 || visualizerType === 13 || visualizerType >= 15) ? visualFrameTime / 1000 : 0
-    readonly property bool _usesBass: visualizerType === 11 || visualizerType === 13 || visualizerType >= 15
+    // Styles 15–21 ride the audio clock and the bands. 22 (Round Mirror Bars) is a
+    // plain bar style like 6–8.
+    readonly property bool _nextGen: visualizerType >= 15 && visualizerType <= 21
+    readonly property real _timeSeconds: !reducedMotion && (visualizerType === 9 || visualizerType === 10 || visualizerType === 11 || visualizerType === 13 || _nextGen) ? visualFrameTime / 1000 : 0
+    readonly property bool _usesBass: visualizerType === 11 || visualizerType === 13 || _nextGen
     readonly property var _colors: WaveMath.limitStops(WaveMath.colorStops(waveColor, vizColorMode, vizPalette, coverColor1, coverColor2, hueReactive, hueReactive && !reducedMotion ? high : 0.5, !reducedMotion && (hueReactive || vizColorMode === "rainbow") ? visualFrameTime / 1000 : 0, reducedMotion), 6)
     readonly property string _shaderFamily: visualizerType === 16 ? "viz_terrain" : visualizerType === 17 ? "viz_tunnel" : visualizerType === 18 ? "viz_fluid" : visualizerType === 19 || visualizerType === 20 ? "viz_scope" : visualizerType <= 5 ? "visualizer" : visualizerType === 11 || visualizerType === 13 ? "viz_radial" : visualizerType === 14 ? "viz_sparkles" : visualizerType === 21 ? "viz_particles" : visualizerType === 15 ? "viz_ribbon" : "viz_linear"
     // Two Gaussians fitted to WaveCanvas' MultiEffect shadow (shadowBlur 1,
@@ -189,8 +192,8 @@ Item {
         readonly property color glowColor: WaveMath.glowTint(wave.glowColors, wave.visualFrameTime / 1000, wave.reducedMotion)
         readonly property real timeSeconds: wave._timeSeconds
         readonly property real bass: wave._usesBass ? wave.bass : 0
-        readonly property real mid: wave.visualizerType >= 15 && !wave.reducedMotion ? wave.mid : 0
-        readonly property real high: wave.visualizerType >= 15 ? wave.high : 0
+        readonly property real mid: wave._nextGen && !wave.reducedMotion ? wave.mid : 0
+        readonly property real high: wave._nextGen ? wave.high : 0
         readonly property real energy: wave._usesBass ? wave.energy : 1
         readonly property real reducedMotion: wave.reducedMotion ? 1 : 0
         readonly property real directionDown: wave.vizDirection === "down" ? 1 : 0

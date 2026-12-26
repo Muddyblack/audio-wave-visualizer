@@ -31,6 +31,7 @@ TestCase {
         property color textColor: "white"
         property string defaultFontFamily: Qt.application.font.family
         property bool softTextEdge: false
+        property bool cardHovered: false
         property color lyricsEdgeColor: configuration.lyricsTextStyleColor ?? "#101318"
         function edgeStyle(mode) {
             return mode === "outline" ? Text.Outline : mode === "shadow" ? Text.Raised : Text.Normal;
@@ -81,6 +82,19 @@ TestCase {
         view.configuration.lyricsOffset = -10;
         subject.nudge(-1);
         compare(view.configuration.lyricsOffset, -10);
+    }
+    function test_timingPillAppearsWhenNeeded() {
+        const pill = findChild(subject, "lyricsTimingControls");
+        view.cardHovered = false;
+        mouseMove(subject, 5, 5);
+        tryCompare(pill, "opacity", 0, 3000);
+        view.cardHovered = true;
+        tryCompare(pill, "opacity", 1);
+        view.cardHovered = false;
+        tryCompare(pill, "opacity", 0);
+        subject.nudge(1);
+        tryCompare(pill, "opacity", 1, 1000, "A keyboard change shows its value");
+        compare(findChild(pill, "lyricsOffsetReset").text, "+100 ms");
     }
     function test_karaokeAndSubtitles() {
         view.lyricIndex = 0;

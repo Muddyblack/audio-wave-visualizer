@@ -75,7 +75,10 @@ TestCase {
                 delegate: Column {
                     id: cell
                     required property var modelData
+                    required property int index
                     spacing: 10
+                    // A different album on neighbouring cards.
+                    Studio.SamplePlayer { id: cellPlayer; trackIndex: (cell.index + capture.sheet.first) % 3 }
                     Item {
                         width: capture.cellWidth
                         height: capture.cellHeight
@@ -87,7 +90,7 @@ TestCase {
                             configuration: cell.modelData.settings
                             samplePlayback: true
                             visualizer: audio
-                            player: samplePlayer
+                            player: cellPlayer
                             isPlaying: true
                             positionUnitsPerSecond: 1
                             accentColor: "#3daee9"
@@ -138,7 +141,7 @@ TestCase {
     function test_presets(data) {
         widget.active = false;
         preset = data.preset;
-        settings = Schema.applyPreset(defaults, {}, preset.s, false);
+        settings = Schema.applyPreset(defaults, {}, preset.s);
         const size = Layouts.size(settings);
         // Tight framing follows the actual layout, including the tiny panel icons.
         capture.width = size[0] + 48;
@@ -162,7 +165,7 @@ TestCase {
         const cells = data.sheet.members.map(id => {
             const entry = Schema.PRESETS.find(p => p.id === id);
             verify(entry, "Unknown preset on sheet: " + id);
-            const settings = Schema.applyPreset(defaults, {}, entry.s, false);
+            const settings = Schema.applyPreset(defaults, {}, entry.s);
             return {title: entry.name, settings: settings, size: Layouts.size(settings)};
         });
         const zoom = data.sheet.zoom;

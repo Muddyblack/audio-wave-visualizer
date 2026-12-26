@@ -2,8 +2,8 @@
 
 # Preset gallery
 
-Real QML screenshots with fixed sample audio and the original 1024px
-widget icon. Each sheet is one capture: the presets are rendered together
+Real QML screenshots with fixed sample audio and three sample albums.
+Each sheet is one capture: the presets are rendered together
 at 2× resolution on a shared wallpaper, so nothing here is rescaled or
 pasted together afterwards.
 
@@ -55,7 +55,20 @@ captures on a desktop, run
 - **Orbit** — The cover is the centre; bars circle it, rotate slowly, and the cover breathes with the bass.
 - **Halo** — A spinning record inside a soft ribbon halo, with a progress ring. Iris palette.
 - **Sunburst** — Sparks fly off the cover on every beat. Ember palette on a dark tint.
+- **Dot Halo** — A dotted neon ring spikes outward on every beat. Swap the custom colour for any glow.
+- **Circular Spectrum** — Thin bars around a glowing circle with the cover and title inside. No card, so it sits on any wallpaper.
 - **Lyrics only** — Room to read: surrounding lines, a clear current line, and automatic scrolling. Online lyrics from LRCLIB.
+
+## Scenes
+
+<img src="readme/sheet-scenes.png" width="1008" alt="Scenes — real QML screenshot">
+
+- **Skyline** — The spectrum as a city at night. Buildings rise and light their windows with the music.
+- **Big type** — The title is the visualizer: every letter stretches with its own part of the sound.
+- **Tape** — A cassette with the title written by hand. The reels wind as the song plays.
+- **Flap board** — A station board whose letters flip over when the track changes.
+- **Sleeve** — The record slides out of its cover when you press play and goes back in when you pause.
+- **Needles** — Two warm level meters, left and right, with needles that swing with real weight.
 
 ## Slim & minimal
 
@@ -65,12 +78,13 @@ captures on a desktop, run
 - **Mirrored Minimal** — Art on the right, dotted progress, no card, controls on hover.
 - **Compact** — No art column — visualizer, progress and title only.
 - **Silk Ribbon** — Bass thickens it, mids bend it, highs light the filaments. Ember palette.
+- **Visualizer only** — Transparent Neon Terrain for an audio-reactive desktop. Choose any effect in Visualizer.
 
 ## Panel layouts
 
 <img src="readme/sheet-panels.png" width="1328" alt="Panel layouts — real QML screenshot">
 
-- **Panel Pill** — Clean text pill for Plasma panels. Static EQ — zero animation cost.
+- **Panel Pill** — Text pill for Plasma panels with a mini visualizer that follows the music.
 - **Ribbon Pill** — A glowing silk ribbon living in the panel, Aurora palette.
 - **Bar Icon** — Just the cover with a progress ring, for a Hyprland bar.
 - **Orbit Icon** — A tiny radial ring around the cover, living in the bar.

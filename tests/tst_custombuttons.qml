@@ -127,7 +127,7 @@ TestCase {
         tryCompare(subject, "customReady", true);
     }
     function test_cardLayoutsUseCustomButtons_data() {
-        return ["classic", "inline", "hero", "stacked", "poster", "orbit", "strip"].map(mode => ({
+        return ["classic", "inline", "hero", "stacked", "poster", "orbit", "strip", "skyline", "sleeve", "tape", "needles", "bigtype", "flap"].map(mode => ({
                     tag: mode,
                     mode: mode
                 }));

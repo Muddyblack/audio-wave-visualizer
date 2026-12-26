@@ -130,6 +130,63 @@ TestCase {
             onPressed: menuRequests++
         }
     }
+    function test_hideWhenPaused() {
+        subject.isPlaying = true;
+        verify(subject.shouldShow);
+        subject.isPlaying = false;
+        wait(1700);
+        verify(subject.shouldShow, "A paused widget stays by default");
+        subject.configuration = Object.assign({}, defaults, {
+            hideWhenPaused: true
+        });
+        verify(!subject.shouldShow, "Already paused: hidden at once");
+        verify(!findChild(subject, "volumeWheel").enabled);
+        subject.isPlaying = true;
+        verify(subject.shouldShow, "Playing brings it back at once");
+        subject.isPlaying = false;
+        wait(300);
+        verify(subject.shouldShow, "A short gap between tracks does not blink");
+        subject.isPlaying = true;
+        wait(1700);
+        verify(subject.shouldShow);
+        subject.isPlaying = false;
+        tryCompare(subject, "shouldShow", false, 3000);
+        // An open popup keeps it, but does not bring a hidden one back.
+        subject.keepShown = true;
+        verify(!subject.shouldShow);
+        subject.isPlaying = true;
+        subject.isPlaying = false;
+        wait(1700);
+        verify(subject.shouldShow);
+        subject.keepShown = false;
+        tryCompare(subject, "shouldShow", false, 3000);
+        // Without a player "Keep visible" decides, as before.
+        subject.player = null;
+        verify(!subject.shouldShow);
+        subject.configuration = Object.assign({}, defaults, {
+            hideWhenPaused: true,
+            alwaysVisible: true
+        });
+        verify(subject.shouldShow);
+    }
+    function test_pointerKeepsPausedWidget() {
+        subject.configuration = Object.assign({}, defaults, {
+            hideWhenPaused: true
+        });
+        subject.isPlaying = true;
+        mouseMove(subject, 40, 40);
+        tryCompare(subject, "cardHovered", true);
+        subject.isPlaying = false;
+        wait(1700);
+        verify(subject.shouldShow, "Its play button stays within reach");
+        mouseMove(testCase, testCase.width - 1, testCase.height - 1);
+        tryCompare(subject, "cardHovered", false);
+        tryCompare(subject, "shouldShow", false, 3000);
+        mouseMove(subject, 40, 40);
+        tryCompare(subject, "cardHovered", true);
+        verify(!subject.shouldShow, "Hovering the empty spot does not reveal it");
+        verify(!subject.detailsVisible);
+    }
     function test_pillScrollsOnlyOverflowingText() {
         backend.frameTimeMs = 0;
         subject.presentation = "pill";
@@ -595,7 +652,7 @@ TestCase {
     }
 
     function test_layouts_data() {
-        return [].concat(...["classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit"].map(mode => [
+        return [].concat(...["classic", "mirrored", "inline", "hero", "stacked", "poster", "strip", "orbit", "skyline", "sleeve", "tape", "needles", "bigtype", "flap"].map(mode => [
                 {
                     tag: mode + "-card",
                     mode: mode,
@@ -623,11 +680,21 @@ TestCase {
         const bar = findChild(subject, "progressBar");
         if (data.mode === "strip")
             compare(bar, null);
-        else
-            verify(bar !== null && bar.visible && bar.width > 60 && bar.x + bar.width <= subject.width + 1 && bar.y + bar.height <= subject.height + 1, "progress bar laid out");
+        else {
+            const end = bar?.mapToItem(subject, bar.width, bar.height);
+            verify(bar !== null && bar.visible && bar.width > 60 && end.x <= subject.width + 1 && end.y <= subject.height + 1, "progress bar laid out");
+        }
         const play = findChild(subject, "playArea");
         verify(play !== null && play.visible && play.width > 0, "dock laid out");
-        const wave = findChild(subject, data.mode === "poster" ? "posterTexture" : data.mode === "orbit" ? "orbitCanvas" : "canvasLoader");
+        const wave = findChild(subject, ({
+                poster: "posterTexture",
+                orbit: "orbitCanvas",
+                skyline: "skylineCity",
+                sleeve: "sleeveRecord",
+                needles: "needlesStage",
+                bigtype: "bigTitle",
+                flap: "flapBoard"
+            })[data.mode] ?? "canvasLoader");
         verify(wave !== null && wave.width > 60 && wave.height >= 20, "wave laid out");
     }
     function test_orbitSparksAreBoundedAndStop() {

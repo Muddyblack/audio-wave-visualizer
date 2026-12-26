@@ -59,7 +59,15 @@ SHEETS = [
         "Orbits & lyrics",
         "sea",
         2,
-        ("orbit", "halo", "sunburst", "lyricsonly"),
+        ("orbit", "halo", "sunburst", "dothalo", "spectrum", "lyricsonly"),
+        1,
+    ),
+    (
+        "sheet-scenes",
+        "Scenes",
+        "dusk",
+        2,
+        ("skyline", "bigtype", "tape", "flap", "sleeve", "needles"),
         1,
     ),
     (
@@ -67,7 +75,7 @@ SHEETS = [
         "Slim & minimal",
         "sea",
         2,
-        ("strip", "mirror", "compact", "ribbon"),
+        ("strip", "mirror", "compact", "ribbon", "visualizer"),
         1,
     ),
     (
@@ -84,7 +92,8 @@ SHEETS = [
 FEATURED = ("classic", "liquid")
 
 PRESET_PATTERN = re.compile(
-    r'^\s+preset\("([\w-]+)",\s*\[[^\]]*\],\s*"([^"]*)",\s*"([^"]*)"', re.MULTILINE
+    r'^\s+preset\("([\w-]+)",\s*\[[^\]]*\],\s*noop\("([^"]*)"\),\s*noop\("([^"]*)"\)',
+    re.MULTILINE,
 )
 
 
@@ -126,8 +135,8 @@ def write_gallery(path, catalogue, dimensions):
         "",
         "# Preset gallery",
         "",
-        "Real QML screenshots with fixed sample audio and the original 1024px",
-        "widget icon. Each sheet is one capture: the presets are rendered together",
+        "Real QML screenshots with fixed sample audio and three sample albums.",
+        "Each sheet is one capture: the presets are rendered together",
         "at 2× resolution on a shared wallpaper, so nothing here is rescaled or",
         "pasted together afterwards.",
         "",
@@ -189,8 +198,9 @@ def main():
                     "columns": c,
                     "members": list(m),
                     "zoom": z,
+                    "first": n,
                 }
-                for i, t, bd, c, m, z in SHEETS
+                for n, (i, t, bd, c, m, z) in enumerate(SHEETS)
             ],
         }
         for key, value in values.items():

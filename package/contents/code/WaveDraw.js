@@ -1,6 +1,6 @@
 .pragma library
 
-// Shared stateless Canvas drawing for desktop and browser styles 6–21.
+// Shared stateless Canvas drawing for desktop and browser styles 6–22.
 // The audio-frame owner supplies levels, peaks, particles, ripples and time.
 // In particular, painting twice cannot advance a particle or decay a peak.
 
@@ -57,17 +57,17 @@ function smoothTrace(ctx, points, move) {
 // Canvas shadowBlur runs a CPU image blur for every primitive. Two extra
 // strokes bound the work while approximating the reference's Gaussian bloom.
 // With glow disabled, the reference paths and alphas are used directly.
-function halo(ctx, glow, scale, color) {
+function halo(ctx, glow, scale, color, strength) {
     if (glow <= 0)
         return;
     const width = ctx.lineWidth, opacity = ctx.globalAlpha, paint = ctx.strokeStyle;
     ctx.strokeStyle = color;
     const spread = (scale || 7) * glow;
     ctx.lineWidth = width + spread * 1.6;
-    ctx.globalAlpha = opacity * .065;
+    ctx.globalAlpha = opacity * .065 * (strength || 1);
     ctx.stroke();
     ctx.lineWidth = width + spread * .65;
-    ctx.globalAlpha = opacity * .13;
+    ctx.globalAlpha = opacity * .13 * (strength || 1);
     ctx.stroke();
     ctx.lineWidth = width;
     ctx.globalAlpha = opacity;
@@ -284,6 +284,19 @@ function draw(ctx, o) {
         for (let i = 0; i < n; i++)
             roundRect(ctx, i * slot + (slot - bw) / 2,
                       h - (o.peaks[i] || 0) * h * .86 - 4, bw, 2, 1);
+        ctx.fill();
+        break;
+    }
+    case 22: {
+        // One capsule per bar: round at both ends, however quiet.
+        const slot = w / n, bw = Math.max(1.5, slot * .68);
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+            const reach = Math.max(1, levels[i] * h * .46);
+            roundRect(ctx, i * slot + (slot - bw) / 2, c - reach, bw, reach * 2, bw / 2);
+        }
+        // The gaps are narrower than the glow, so it has to match the shader's.
+        halo(ctx, glow, 7, glowColor, 2.1);
         ctx.fill();
         break;
     }

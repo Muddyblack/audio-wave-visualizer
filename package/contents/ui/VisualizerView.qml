@@ -56,7 +56,17 @@ Item {
     // display-refresh animation loop on every monitor.
     readonly property real visualFrameTime: visualizer.frameTimeMs ?? 0
 
-    readonly property bool shouldShow: hasPlayer || configuration.alwaysVisible
+    // Hosts that also size or hide their window pass their own answer.
+    property bool shouldShow: playbackVisibility.shown
+    // Keeps a paused widget on screen, for example while its popup is open.
+    property bool keepShown: false
+    PlaybackVisibility {
+        id: playbackVisibility
+        configuration: root.configuration
+        hasPlayer: root.hasPlayer
+        isPlaying: root.isPlaying
+        held: root.cardHovered || root.keepShown
+    }
     implicitWidth: (layoutLoader.item as Item)?.implicitWidth ?? 360
     implicitHeight: (layoutLoader.item as Item)?.implicitHeight ?? 104
     readonly property bool hasPlayer: !!player
@@ -172,7 +182,7 @@ Item {
         flipHoverTargets = flipHoverTargets.filter(entry => entry.item !== target);
     }
     readonly property bool flipTargetHovered: {
-        if (!flipEnabled || flipped || !front.enabled || zoomOpen || !cardHovered || flipPress.pressed)
+        if (!shouldShow || !flipEnabled || flipped || !front.enabled || zoomOpen || !cardHovered || flipPress.pressed)
             return false;
         for (const entry of flipHoverTargets) {
             const target = entry.item;
@@ -194,7 +204,7 @@ Item {
     TapHandler {
         id: flipPress
         target: null
-        enabled: root.flipEnabled
+        enabled: root.shouldShow && root.flipEnabled
         // Right-click belongs to the host's applet/settings menu.
         acceptedButtons: Qt.LeftButton
         gesturePolicy: TapHandler.DragThreshold
@@ -252,7 +262,7 @@ Item {
             detailsOpen = false;
     }
     // Tooltip and drawer are shown by the host in a popup outside the card.
-    readonly property bool detailsVisible: (detailsMode === "tooltip" || detailsMode === "drawer" || (detailsMode === "flip" && (layoutMode === "strip" || panelForm))) && (cardHovered || detailsHovered || detailsHoverHeld)
+    readonly property bool detailsVisible: shouldShow && (detailsMode === "tooltip" || detailsMode === "drawer" || (detailsMode === "flip" && (layoutMode === "strip" || panelForm))) && (cardHovered || detailsHovered || detailsHoverHeld)
     readonly property string detailsPopupMode: detailsMode === "drawer" ? "drawer" : "tooltip"
     // Solid cards are light: system text and controls switch to dark ink.
     readonly property var appearance: ColourStyle.appearance(configuration, accentColor, systemTextColor, coverAccent, artUrl !== "")
@@ -500,7 +510,7 @@ Item {
         z: -1
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
-        enabled: !root.visualizerOnly && root.visible && !root.zoomOpen && !root.flipped && root.layoutMode !== "lyrics" && (root.configuration.scrollVolume ?? false)
+        enabled: !root.visualizerOnly && root.visible && root.shouldShow && !root.zoomOpen && !root.flipped && root.layoutMode !== "lyrics" && (root.configuration.scrollVolume ?? false)
         onEnabledChanged: {
             root.resetVolumeGesture();
         }
@@ -704,6 +714,12 @@ Item {
                     strip: stripLayout,
                     orbit: orbitLayout,
                     lyrics: lyricsLayout,
+                    skyline: skylineLayout,
+                    sleeve: sleeveLayout,
+                    tape: tapeLayout,
+                    needles: needlesLayout,
+                    bigtype: bigTypeLayout,
+                    flap: flapBoardLayout,
                     pill: pillLayout,
                     pillicon: pillIconLayout
                 })[root.layoutMode] ?? classicLayout
@@ -847,6 +863,42 @@ Item {
     Component {
         id: stripLayout
         Layouts.Strip {
+            view: root
+        }
+    }
+    Component {
+        id: skylineLayout
+        Layouts.Skyline {
+            view: root
+        }
+    }
+    Component {
+        id: sleeveLayout
+        Layouts.Sleeve {
+            view: root
+        }
+    }
+    Component {
+        id: tapeLayout
+        Layouts.Tape {
+            view: root
+        }
+    }
+    Component {
+        id: needlesLayout
+        Layouts.Needles {
+            view: root
+        }
+    }
+    Component {
+        id: bigTypeLayout
+        Layouts.BigType {
+            view: root
+        }
+    }
+    Component {
+        id: flapBoardLayout
+        Layouts.FlapBoard {
             view: root
         }
     }

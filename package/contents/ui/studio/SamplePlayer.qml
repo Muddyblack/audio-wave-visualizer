@@ -2,14 +2,35 @@ import QtQuick
 
 // Sample tracks for the settings previews; no connection to real playback.
 QtObject {
-    readonly property var tracks: ["Slow Tide", "Evening Light", "Homeward"]
+    // The browser studio plays the same three albums.
+    readonly property var tracks: [
+        {
+            track: "A Little Further",
+            artist: "Northbound",
+            album: "Open Horizons",
+            cover: "covers/open-horizons.svg"
+        },
+        {
+            track: "Neon Hours",
+            artist: "Velvet Static",
+            album: "Afterglow City",
+            cover: "covers/afterglow-city.svg"
+        },
+        {
+            track: "After the Rain",
+            artist: "Lumen Coast",
+            album: "Tidewater",
+            cover: "covers/tidewater.svg"
+        }
+    ]
     property int trackIndex: 0
-    readonly property string sampleTrack: tracks[trackIndex]
+    readonly property string sampleTrack: tracks[trackIndex].track
+    readonly property string sampleArtist: tracks[trackIndex].artist
     property string track: sampleTrack
-    property string artist: "Wren & Hollow"
-    property string album: "Low Light"
+    property string artist: sampleArtist
+    property string album: tracks[trackIndex].album
     property string identity: "Music"
-    property string artUrl: Qt.resolvedUrl("../../../icon.png").toString()
+    property string artUrl: Qt.resolvedUrl(tracks[trackIndex].cover).toString()
     property string desktopEntry: ""
     property real length: 238
     property real position: 91

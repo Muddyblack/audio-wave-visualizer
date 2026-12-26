@@ -26,6 +26,7 @@ TestCase {
             inputMethod: ["String", "auto"],
             showMpris: ["Bool", true],
             alwaysVisible: ["Bool", false],
+            hideWhenPaused: ["Bool", false],
             useSystemAccent: ["Bool", true],
             customColor: ["String", "#a855f7"],
             lineWidth: ["Double", 1.8],

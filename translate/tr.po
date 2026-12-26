@@ -432,23 +432,23 @@ msgstr "Çalan bir şey yok"
 msgid "Start music in any player"
 msgstr "Herhangi bir oynatıcıda müzik başlatın"
 
-msgid "Delay lyrics by 100 milliseconds"
-msgstr "Şarkı sözlerini 100 milisaniye geciktir"
-
 msgid "Delay lyrics 100 ms (−)"
 msgstr "Şarkı sözlerini 100 ms geciktir (−)"
 
-msgid "Reset lyrics timing offset"
-msgstr "Şarkı sözü zamanlama kaymasını sıfırla"
+msgid "Delay lyrics by 100 milliseconds"
+msgstr "Şarkı sözlerini 100 milisaniye geciktir"
 
 msgid "Reset timing; positive values show lyrics earlier"
 msgstr "Zamanlamayı sıfırla; pozitif değerler sözleri daha erken gösterir"
 
-msgid "Advance lyrics by 100 milliseconds"
-msgstr "Şarkı sözlerini 100 milisaniye öne al"
+msgid "Reset lyrics timing offset"
+msgstr "Şarkı sözü zamanlama kaymasını sıfırla"
 
 msgid "Advance lyrics 100 ms (+)"
 msgstr "Şarkı sözlerini 100 ms öne al (+)"
+
+msgid "Advance lyrics by 100 milliseconds"
+msgstr "Şarkı sözlerini 100 milisaniye öne al"
 
 msgid "Follow current line"
 msgstr "Geçerli Satırı İzle"
@@ -594,6 +594,9 @@ msgstr "Çalışıyor…"
 msgid "Run diagnostics"
 msgstr "Tanılamayı çalıştır"
 
+msgid "Lock: keep this part when I try another look"
+msgstr "Kilitle: başka bir görünüm denerken bu bölümü koru"
+
 msgid "Track details must be a list."
 msgstr "Parça ayrıntıları bir liste olmalıdır."
 
@@ -657,8 +660,11 @@ msgstr "Tüm Kategoriler"
 msgid "Preset category"
 msgstr "Önayar kategorisi"
 
-msgid "Keep my colours"
-msgstr "Renklerimi koru"
+msgid ""
+"Lock what you like. Presets, Surprise me and daily looks leave it alone."
+msgstr ""
+"Beğendiklerini kilitle. Önayarlar, “Beni şaşırt” ve günlük görünümler onlara "
+"dokunmaz."
 
 msgid "Hide preview options"
 msgstr "Önizleme seçeneklerini gizle"
@@ -873,6 +879,9 @@ msgstr "Stereo Lissajous"
 msgid "Gravity Sparks"
 msgstr "Yerçekimi Kıvılcımları"
 
+msgid "Round Mirror Bars"
+msgstr "Yuvarlak Ayna Çubuklar"
+
 msgid "Glassy Sleek"
 msgstr "Cam Zarafeti"
 
@@ -1074,6 +1083,9 @@ msgstr ""
 msgid "Cover breathes with the bass"
 msgstr "Kapak Basla Birlikte Nefes Alsın"
 
+msgid "Visualizer"
+msgstr "Ses Görselleştirici"
+
 msgid "Style"
 msgstr "Stil"
 
@@ -1083,9 +1095,6 @@ msgid ""
 msgstr ""
 "Güvendiğiniz bir QML stilini içe aktararak dalga biçimi alanında kullanın. "
 "Yörünge ve yalnızca şarkı sözleri düzenleri kendi görsellerini kullanır."
-
-msgid "Visualizer"
-msgstr "Ses Görselleştirici"
 
 msgid "Previews react to your colour, line and bloom settings."
 msgstr "Önizlemeler renk, çizgi ve ışık yayılımı ayarlarınıza tepki verir."
@@ -1350,6 +1359,24 @@ msgstr "Afiş"
 
 msgid "Slim strip"
 msgstr "İnce Şerit"
+
+msgid "Skyline"
+msgstr "Şehir silueti"
+
+msgid "Sleeve"
+msgstr "Plak kabı"
+
+msgid "Tape"
+msgstr "Kaset"
+
+msgid "Needles"
+msgstr "İbreler"
+
+msgid "Big type"
+msgstr "Büyük yazı"
+
+msgid "Flap board"
+msgstr "Yapraklı tabela"
 
 msgid "Panel icon"
 msgstr "Panel Simgesi"
@@ -2277,6 +2304,16 @@ msgstr "Düz çizgi yerine yavaş ve hafif bir hareket oluşturur."
 msgid "When paused"
 msgstr "Duraklatıldığında"
 
+msgid "Hide the widget"
+msgstr "Widget'ı gizle"
+
+msgid ""
+"Hides everything until music plays again. It stays while your pointer is on "
+"it."
+msgstr ""
+"Müzik yeniden çalana kadar her şeyi gizler. İşaretçi üzerindeyken görünür "
+"kalır."
+
 msgid "Dim the widget"
 msgstr "Bileşeni Karart"
 
@@ -2476,6 +2513,13 @@ msgstr ""
 "hakkında"
 
 msgid ""
+"This layout is the visualizer: it draws its own picture from the music. "
+"Colours, sensitivity and detail still apply."
+msgstr ""
+"Bu yerleşim görselleştiricinin kendisidir: müzikten kendi resmini çizer. "
+"Renkler, hassasiyet ve ayrıntı yine geçerlidir."
+
+msgid ""
 "Glass and Liquid blur the desktop wallpaper when it is available, with tint "
 "and highlights above it. Text and artwork stay sharp. Wallpaper blur "
 "requires GPU rendering; panels and hosts without a wallpaper source keep the "
@@ -2571,6 +2615,38 @@ msgid ""
 "Peak bars hang from the top edge and drip toward the title. Ice palette."
 msgstr ""
 "Tepe çubukları üst kenardan sarkar ve başlığa doğru damlar. Ice paleti."
+
+msgid ""
+"The spectrum as a city at night. Buildings rise and light their windows with "
+"the music."
+msgstr ""
+"Spektrum, geceleyin bir şehir. Binalar müzikle yükselir ve pencerelerini "
+"yakar."
+
+msgid ""
+"The record slides out of its cover when you press play and goes back in when "
+"you pause."
+msgstr "Plak, oynat’a basınca kabından çıkar, duraklatınca geri girer."
+
+msgid ""
+"A cassette with the title written by hand. The reels wind as the song plays."
+msgstr "Başlığı elle yazılmış bir kaset. Şarkı çalarken makaralar döner."
+
+msgid ""
+"Two warm level meters, left and right, with needles that swing with real "
+"weight."
+msgstr ""
+"Sol ve sağ için iki sıcak seviye göstergesi; ibreleri gerçek bir ağırlıkla "
+"salınır."
+
+msgid ""
+"The title is the visualizer: every letter stretches with its own part of the "
+"sound."
+msgstr ""
+"Başlık görselleştiricinin kendisi: her harf sesin kendi bölümüyle uzar."
+
+msgid "A station board whose letters flip over when the track changes."
+msgstr "Parça değişince harfleri dönen bir istasyon tabelası."
 
 msgid ""
 "The cover is the centre; bars circle it, rotate slowly, and the cover "
@@ -2741,6 +2817,12 @@ msgstr "Kompakt"
 msgid "No art column — visualizer, progress and title only."
 msgstr "Kapak sütunu yok; yalnızca görselleştirici, ilerleme ve başlık."
 
+msgid "Title & text"
+msgstr "Başlık ve metin"
+
+msgid "Colours"
+msgstr "Renkler"
+
 msgid "soft"
 msgstr "yumuşak"
 
@@ -2847,9 +2929,6 @@ msgstr "Parça Bilgileri"
 
 msgid "Lyrics"
 msgstr "Şarkı Sözleri"
-
-msgid "Colours"
-msgstr "Renkler"
 
 msgid "Behaviour"
 msgstr "Davranış"
